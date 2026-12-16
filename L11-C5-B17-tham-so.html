@@ -1,0 +1,1614 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mô phỏng Hàm số liên tục chứa tham số m - Toán 11</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- KaTeX CDN để hiển thị công thức toán học sắc nét -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+
+  <!-- Google Fonts: Be Vietnam Pro -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
+
+  <style>
+    body {
+      font-family: 'Be Vietnam Pro', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+
+    /* Tùy chỉnh thanh trượt (range slider) mượt mà */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #4f46e5;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.45);
+      margin-top: -6px;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #4338ca;
+    }
+    input[type="range"].probe-slider::-webkit-slider-thumb {
+      background: #0d9488;
+      box-shadow: 0 2px 6px rgba(13, 148, 136, 0.45);
+    }
+
+    /* Canvas mượt trên màn hình cảm ứng */
+    #graph-canvas {
+      touch-action: none;
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Hiệu ứng phát sáng nhẹ khi liên tục */
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.25); }
+      50% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+    }
+    .continuous-glow {
+      animation: pulseGlow 2.2s infinite;
+    }
+
+    /* Tinh chỉnh kích thước KaTeX trong thẻ nhỏ */
+    .katex {
+      font-size: 1.03em;
+    }
+    .katex-formula-main .katex {
+      font-size: 1.15em;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white shadow-md border-b border-indigo-900/50">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Tiêu đề & Badge -->
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6 text-indigo-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/25 text-indigo-200 border border-indigo-400/30">
+                Toán 11 • Chương V: Giới hạn &amp; Hàm số liên tục
+              </span>
+            </div>
+            <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white mt-1">
+              Mô phỏng Hàm số liên tục chứa tham số <span class="italic font-serif text-amber-300">m</span>
+            </h1>
+          </div>
+        </div>
+
+        <!-- Nút chuyển nhanh 5 dạng bài -->
+        <div class="flex flex-wrap items-center gap-1.5" id="preset-tabs">
+          <button data-preset="0" class="preset-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-indigo-600 text-white shadow-sm">
+            Dạng 1: Khử 0/0
+          </button>
+          <button data-preset="1" class="preset-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-white/10 text-slate-200 hover:bg-white/20">
+            Dạng 2: Trái - Phải
+          </button>
+          <button data-preset="2" class="preset-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-white/10 text-slate-200 hover:bg-white/20">
+            Dạng 3: Chứa căn
+          </button>
+          <button data-preset="3" class="preset-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-white/10 text-slate-200 hover:bg-white/20">
+            Dạng 4: Lượng giác
+          </button>
+          <button data-preset="4" class="preset-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-amber-500/20 text-amber-200 border border-amber-400/30 hover:bg-amber-500/30 flex items-center gap-1">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+            </svg>
+            <span>Tự nhập hàm</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT (2 CỘT: 60% / 40%) ==================== -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 py-4 sm:py-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- ==================== CỘT TRÁI (60% -> 7/12 cột): ĐỒ THỊ CANVAS ==================== -->
+      <div class="lg:col-span-7 flex flex-col gap-4">
+        <!-- Thẻ hiển thị công thức hàm số đang xét -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:px-5 sm:py-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600" id="preset-subtitle">
+              Dạng 1 • Hàm phân nhánh tại x ≠ x₀ và x = x₀
+            </span>
+            <span class="text-xs text-slate-500 font-medium" id="x0-badge">
+              Điểm xét tính liên tục: <strong class="text-slate-800">x₀ = 2</strong>
+            </span>
+          </div>
+          <!-- Công thức KaTeX -->
+          <div id="formula-display" class="katex-formula-main py-2.5 overflow-x-auto text-slate-900"></div>
+
+          <!-- Form tự nhập hàm (chỉ hiện khi chọn Dạng 5) -->
+          <div id="custom-function-panel" class="hidden mt-3 pt-3 border-t border-slate-200 bg-slate-50/80 rounded-xl p-3.5 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Kiểu chia nhánh</label>
+                <select id="custom-branch-type" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="left-ge">Nhánh 1: x &lt; x₀ | Nhánh 2: x ≥ x₀</option>
+                  <option value="le-right">Nhánh 1: x ≤ x₀ | Nhánh 2: x &gt; x₀</option>
+                  <option value="neq-eq">Nhánh 1: x ≠ x₀ | Nhánh 2: x = x₀</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Điểm xét x₀</label>
+                <input id="custom-x0" type="number" step="0.5" value="1" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label id="label-custom-f1" class="block text-xs font-semibold text-blue-700 mb-1">Biểu thức Nhánh 1 (x &lt; x₀)</label>
+                <input id="custom-f1" type="text" value="(x^2 - 1)/(x - 1)" placeholder="Ví dụ: (x^2 - 1)/(x - 1)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+              <div>
+                <label id="label-custom-f2" class="block text-xs font-semibold text-purple-700 mb-1">Biểu thức Nhánh 2 (x ≥ x₀)</label>
+                <input id="custom-f2" type="text" value="2*x + m" placeholder="Ví dụ: 2x + m hoặc m" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-purple-500" />
+              </div>
+            </div>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
+              <p class="text-[11px] text-slate-500">
+                Hỗ trợ: <code class="bg-white px-1 rounded border">+ - * / ^</code>, <code class="bg-white px-1 rounded border">sqrt()</code>, <code class="bg-white px-1 rounded border">sin()</code>, <code class="bg-white px-1 rounded border">cos()</code>, <code class="bg-white px-1 rounded border">abs()</code>, nhân ngầm định (<code class="bg-white px-1 rounded border">2x</code>, <code class="bg-white px-1 rounded border">mx</code>).
+              </p>
+              <button id="btn-apply-custom" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition cursor-pointer shrink-0 shadow-sm">
+                Cập nhật đồ thị
+              </button>
+            </div>
+            <div id="custom-error-msg" class="hidden text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></div>
+          </div>
+        </div>
+
+        <!-- Khung Canvas Đồ thị -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+          <!-- Thanh công cụ trên Canvas -->
+          <div class="px-3.5 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <!-- Chú giải màu sắc -->
+            <div class="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-600">
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-3 h-1 rounded-full bg-blue-600 inline-block"></span>
+                <span id="legend-branch1">Nhánh trái / x ≠ x₀</span>
+              </span>
+              <span id="legend-branch2-wrap" class="inline-flex items-center gap-1.5">
+                <span class="w-3 h-1 rounded-full bg-violet-600 inline-block"></span>
+                <span id="legend-branch2">Nhánh phải</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-600 inline-block"></span>
+                <span>Điểm (x₀, f(x₀))</span>
+              </span>
+            </div>
+
+            <!-- Nút điều khiển Zoom & Reset -->
+            <div class="flex items-center gap-1">
+              <button id="btn-zoom-in" type="button" class="p-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 transition cursor-pointer" title="Phóng to (+)">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                </svg>
+              </button>
+              <button id="btn-zoom-out" type="button" class="p-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 transition cursor-pointer" title="Thu nhỏ (-)">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M20 12H4" />
+                </svg>
+              </button>
+              <button id="btn-reset-view" type="button" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 transition cursor-pointer">
+                Đặt lại góc nhìn
+              </button>
+            </div>
+          </div>
+
+          <!-- Vùng vẽ Canvas độ phân giải cao -->
+          <div class="relative w-full h-[380px] sm:h-[460px] bg-white select-none">
+            <canvas id="graph-canvas"></canvas>
+            <!-- Gợi ý thao tác góc dưới trái -->
+            <div class="absolute bottom-2.5 left-3 pointer-events-none bg-white/85 backdrop-blur-xs px-2.5 py-1 rounded-lg border border-slate-200/80 text-[11px] text-slate-500">
+              Kéo chuột để di chuyển • Lăn chuột để phóng to/thu nhỏ
+            </div>
+          </div>
+
+          <!-- Thanh công cụ Kiểm tra điểm lân cận x -> x0 -->
+          <div class="px-4 py-3 bg-teal-50/60 border-t border-teal-100">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                <input id="toggle-probe" type="checkbox" class="w-4 h-4 rounded text-teal-600 focus:ring-teal-500 cursor-pointer" />
+                <span class="text-xs sm:text-sm font-bold text-teal-900">
+                  Khảo sát điểm thử <span class="italic font-serif">x</span> tiến dần tới <span class="italic font-serif">x₀</span>
+                </span>
+              </label>
+              <div id="probe-readout" class="hidden text-xs font-mono bg-white px-2.5 py-1 rounded-lg border border-teal-200 text-teal-900">
+                x = 1.500 → f(x) = 3.500
+              </div>
+            </div>
+
+            <div id="probe-controls" class="hidden mt-2.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              <div class="flex items-center gap-2 text-xs font-semibold text-teal-800 shrink-0">
+                <span>x₀ - 2</span>
+              </div>
+              <input id="probe-slider" type="range" min="-2" max="2" step="0.01" value="-0.6" class="probe-slider flex-1" />
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button id="btn-probe-left" type="button" class="px-2.5 py-1 rounded-lg bg-white hover:bg-teal-100 border border-teal-200 text-xs font-semibold text-teal-800 transition cursor-pointer">
+                  x → x₀⁻
+                </button>
+                <button id="btn-probe-right" type="button" class="px-2.5 py-1 rounded-lg bg-white hover:bg-teal-100 border border-teal-200 text-xs font-semibold text-teal-800 transition cursor-pointer">
+                  x → x₀⁺
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== CỘT PHẢI (40% -> 5/12 cột): ĐIỀU KHIỂN & LỜI GIẢI ==================== -->
+      <div class="lg:col-span-5 flex flex-col gap-4">
+
+        <!-- 1. Thẻ điều khiển tham số m -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <label for="m-slider" class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 font-serif italic font-bold flex items-center justify-center">m</span>
+              <span>Điều chỉnh tham số m</span>
+            </label>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-m-dec" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer" title="Giảm 0.05">
+                -0.05
+              </button>
+              <input id="m-input" type="number" step="0.05" value="1" class="w-20 px-2.5 py-1 rounded-lg border border-indigo-300 bg-indigo-50/50 text-center font-bold text-indigo-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <button id="btn-m-inc" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer" title="Tăng 0.05">
+                +0.05
+              </button>
+            </div>
+          </div>
+
+          <!-- Thanh trượt m -->
+          <div class="space-y-1">
+            <input id="m-slider" type="range" min="-6" max="8" step="0.05" value="1" class="w-full" />
+            <div class="flex justify-between text-[11px] font-medium text-slate-400">
+              <span id="m-min-label">-6</span>
+              <span>Kéo thanh trượt để quan sát đồ thị dịch chuyển</span>
+              <span id="m-max-label">8</span>
+            </div>
+          </div>
+
+          <!-- Nút tự động tìm m -->
+          <button
+            id="btn-solve-m"
+            type="button"
+            class="mt-4 w-full py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold text-sm shadow-md shadow-indigo-200 flex items-center justify-center gap-2 transition active:scale-[0.99] cursor-pointer"
+          >
+            <span>✨ Tìm m để hàm số liên tục</span>
+          </button>
+        </div>
+
+        <!-- 2. Thẻ Trạng thái Liên tục / Gián đoạn thời gian thực -->
+        <div id="status-card" class="rounded-2xl border-2 p-4 sm:p-5 transition-all duration-300 bg-rose-50/80 border-rose-200">
+          <div class="flex items-start gap-3">
+            <div id="status-icon" class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 mt-0.5">
+              <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+            </div>
+            <div class="flex-1 min-w-0">
+              <h2 id="status-title" class="text-sm sm:text-base font-extrabold text-rose-800 uppercase tracking-tight">
+                HÀM SỐ GIÁN ĐOẠN TẠI x₀ = 2
+              </h2>
+              <p id="status-desc" class="text-xs sm:text-sm text-rose-700 mt-0.5">
+                Đồ thị bị ngắt quãng tại x₀ = 2 vì giá trị hàm số chưa khớp với giới hạn.
+              </p>
+            </div>
+          </div>
+
+          <!-- Bảng so sánh 3 đại lượng -->
+          <div class="mt-4 grid grid-cols-3 gap-2 text-center">
+            <div class="bg-white/90 rounded-xl p-2.5 border border-slate-200/80">
+              <div class="text-[11px] font-semibold text-blue-700">Giới hạn trái</div>
+              <div class="text-[10px] text-slate-400 mb-1" id="lbl-lim-left">lim (x → x₀⁻)</div>
+              <div id="val-lim-left" class="text-sm sm:text-base font-extrabold text-slate-900">4</div>
+            </div>
+            <div class="bg-white/90 rounded-xl p-2.5 border border-slate-200/80">
+              <div class="text-[11px] font-semibold text-violet-700">Giới hạn phải</div>
+              <div class="text-[10px] text-slate-400 mb-1" id="lbl-lim-right">lim (x → x₀⁺)</div>
+              <div id="val-lim-right" class="text-sm sm:text-base font-extrabold text-slate-900">4</div>
+            </div>
+            <div class="bg-white/90 rounded-xl p-2.5 border border-slate-200/80">
+              <div class="text-[11px] font-semibold text-rose-700" id="lbl-fx0-title">Giá trị f(x₀)</div>
+              <div class="text-[10px] text-slate-400 mb-1" id="lbl-fx0">Tại x = 2</div>
+              <div id="val-fx0" class="text-sm sm:text-base font-extrabold text-slate-900">1</div>
+            </div>
+          </div>
+
+          <!-- Độ lệch / Bước nhảy -->
+          <div id="jump-gap-bar" class="mt-2.5 px-3 py-1.5 rounded-lg bg-white/80 border border-rose-200/80 flex items-center justify-between text-xs">
+            <span class="font-medium text-slate-600">Độ lệch lớn nhất tại x₀:</span>
+            <span id="val-gap" class="font-bold text-rose-700">3.000</span>
+          </div>
+        </div>
+
+        <!-- 3. Bảng Lời giải chi tiết chuẩn SGK Toán 11 -->
+        <div id="solution-card" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition-all">
+          <div class="px-4 sm:px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">
+            <h3 class="text-sm font-bold flex items-center gap-2">
+              <svg class="w-4 h-4 text-amber-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              <span>Lời giải chi tiết (Chuẩn SGK Toán 11)</span>
+            </h3>
+            <span class="text-[11px] text-slate-300 font-medium">4 bước chuẩn</span>
+          </div>
+          <div id="solution-steps" class="p-4 sm:p-5 space-y-3.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+            <!-- Nội dung KaTeX 4 bước sẽ được render tự động -->
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  <script>
+    // =========================================================================
+    // 1. TRÌNH BIÊN DỊCH BIỂU THỨC TOÁN HỌC AN TOÀN (HỖ TRỢ x VÀ THAM SỐ m)
+    // =========================================================================
+    function compileMathExpression(rawExpr) {
+      if (!rawExpr || !rawExpr.trim()) {
+        throw new Error("Biểu thức không được để trống.");
+      }
+      let expr = rawExpr.trim()
+        .replace(/²/g, '^2')
+        .replace(/³/g, '^3')
+        .replace(/−/g, '-')
+        .replace(/×/g, '*')
+        .replace(/÷/g, '/');
+
+      // Kiểm tra ký tự hợp lệ
+      if (/[^0-9a-zA-Z_+\-*/^().,\s]/.test(expr)) {
+        throw new Error("Biểu thức chứa ký tự không hợp lệ.");
+      }
+
+      // Chèn dấu nhân ngầm định: 2x -> 2*x, 2m -> 2*m, mx -> m*x, xm -> x*m, 2( -> 2*(, )( -> )*(, x( -> x*(, m( -> m*(
+      expr = expr
+        .replace(/(\d)([xm])/gi, '$1*$2')
+        .replace(/([xm])(\d)/gi, '$1*$2')
+        .replace(/\b(mx|xm)\b/g, 'm*x')
+        .replace(/(\d|[xm\)])\s*\(/g, '$1*(')
+        .replace(/\)\s*([xm\d])/g, ')*$1')
+        .replace(/\^/g, '**');
+
+      // Ánh xạ các hàm toán học chuẩn sang Math.*
+      const mathFuncs = ['sqrt', 'sin', 'cos', 'tan', 'abs', 'log', 'exp', 'asin', 'acos', 'atan'];
+      mathFuncs.forEach(fn => {
+        const regex = new RegExp(`\\b${fn}\\b`, 'g');
+        expr = expr.replace(regex, `Math.${fn}`);
+      });
+      expr = expr.replace(/\bpi\b/gi, 'Math.PI').replace(/\be\b/g, 'Math.E');
+
+      // Tạo hàm JS an toàn
+      let compiledFn;
+      try {
+        compiledFn = new Function('x', 'm', `"use strict"; return (${expr});`);
+        // Chạy thử để bắt lỗi cú pháp ngay lập tức
+        const testVal = compiledFn(1.2345, 0.5);
+        if (typeof testVal !== 'number' && !Number.isNaN(testVal)) {
+          throw new Error("Biểu thức không trả về giá trị số.");
+        }
+      } catch (e) {
+        throw new Error("Cú pháp biểu thức chưa đúng. Hãy kiểm tra lại dấu ngoặc hoặc phép toán.");
+      }
+
+      return function(x, m) {
+        try {
+          const val = compiledFn(x, m);
+          return Number.isFinite(val) ? val : NaN;
+        } catch {
+          return NaN;
+        }
+      };
+    }
+
+    // Tính giới hạn một bên bằng phương pháp hội tụ dãy h -> 0 (chính xác cao với cả 0/0, căn thức, lượng giác)
+    function computeOneSidedLimit(fn, x0, m, dir) {
+      // dir = -1 (giới hạn trái x -> x0-), dir = +1 (giới hạn phải x -> x0+)
+      const steps = [1e-4, 1e-5, 1e-6, 1e-7, 1e-8];
+      const vals = [];
+      for (const h of steps) {
+        const v = fn(x0 + dir * h, m);
+        if (Number.isFinite(v)) {
+          vals.push(v);
+        }
+      }
+      if (vals.length === 0) return NaN;
+      // Kiểm tra phân kỳ ra vô cực
+      const last = vals[vals.length - 1];
+      const prev = vals.length >= 2 ? vals[vals.length - 2] : last;
+      if (Math.abs(last) > 1e6 && Math.abs(last) > Math.abs(prev) * 5) {
+        return last > 0 ? Infinity : -Infinity;
+      }
+      // Ưu tiên giá trị ở h = 1e-6 hoặc 1e-7 để tránh sai số làm tròn dấu phẩy động của 0/0
+      return vals.length >= 3 ? vals[2] : last;
+    }
+
+    // Chuyển số thập phân đẹp sang dạng phân số tối giản nếu gần phân số mẫu số <= 20
+    function formatNumberNice(num) {
+      if (Number.isNaN(num)) return "Không xác định";
+      if (!Number.isFinite(num)) return num > 0 ? "+∞" : "-∞";
+      if (Math.abs(num) < 1e-9) return "0";
+      const rounded = Math.round(num * 10000) / 10000;
+      if (Number.isInteger(rounded)) return String(rounded);
+
+      // Tìm phân số p/q gần nhất với q <= 24
+      for (let q = 2; q <= 24; q++) {
+        const p = Math.round(num * q);
+        if (Math.abs(num - p / q) < 1e-6) {
+          return `${p}/${q} (${rounded})`;
+        }
+      }
+      return String(rounded);
+    }
+
+    function formatLatexNumber(num) {
+      if (Number.isNaN(num)) return "\\text{KXD}";
+      if (!Number.isFinite(num)) return num > 0 ? "+\\infty" : "-\\infty";
+      if (Math.abs(num) < 1e-9) return "0";
+      const rounded = Math.round(num * 10000) / 10000;
+      if (Number.isInteger(rounded)) return String(rounded);
+
+      for (let q = 2; q <= 24; q++) {
+        const p = Math.round(num * q);
+        if (Math.abs(num - p / q) < 1e-6) {
+          const sign = p < 0 ? "-" : "";
+          return `${sign}\\dfrac{${Math.abs(p)}}{${q}}`;
+        }
+      }
+      return String(rounded);
+    }
+
+    // =========================================================================
+    // 2. DỮ LIỆU 4 DẠNG BÀI MẪU KINH ĐIỂN + DẠNG 5 TỰ NHẬP
+    // =========================================================================
+    const PRESETS = [
+      {
+        id: 0,
+        subtitle: "Dạng 1 • Khử dạng vô định 0/0 tại x ≠ x₀",
+        branchType: "neq-eq", // f1 cho x != x0, f2 cho x = x0
+        x0: 2,
+        mDefault: 1,
+        mTarget: 4,
+        mMin: -2,
+        mMax: 8,
+        mStep: 0.05,
+        f1Raw: "(x^2 - 4)/(x - 2)",
+        f2Raw: "m",
+        f1Latex: "\\dfrac{x^2 - 4}{x - 2}",
+        f2Latex: "m",
+        viewDefault: { centerX: 2, centerY: 3, scale: 55 },
+        buildSolution: (m, mTarget) => `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div class="font-bold text-slate-900 mb-1">Bước 1: Tính giá trị hàm số tại $x_0 = 2$</div>
+            <div class="tex-block" data-tex="f(2) = m \\quad (\\text{đang chọn } m = ${formatLatexNumber(m)})"></div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div class="font-bold text-slate-900 mb-1">Bước 2: Tính giới hạn của hàm số khi $x \\to 2$</div>
+            <div class="tex-block" data-tex="\\lim_{x \\to 2} f(x) = \\lim_{x \\to 2} \\dfrac{x^2 - 4}{x - 2} = \\lim_{x \\to 2} \\dfrac{(x - 2)(x + 2)}{x - 2} = \\lim_{x \\to 2} (x + 2) = 4"></div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div class="font-bold text-slate-900 mb-1">Bước 3: Điều kiện để hàm số liên tục tại $x_0 = 2$</div>
+            <div class="tex-block" data-tex="\\text{Hàm số liên tục tại } x_0 = 2 \\iff \\lim_{x \\to 2} f(x) = f(2)"></div>
+          </div>
+          <div class="p-3 rounded-xl bg-indigo-50/80 border border-indigo-200">
+            <div class="font-bold text-indigo-950 mb-1">Bước 4: Giải phương trình tìm tham số $m$</div>
+            <div class="tex-block" data-tex="\\iff m = 4"></div>
+          </div>
+        `
+      },
+      {
+        id: 1,
+        subtitle: "Dạng 2 • Hai nhánh trái - phải (Parabol & Đường thẳng)",
+        branchType: "left-ge", // f1 cho x < x0, f2 cho x >= x0
+        x0: 1,
+        mDefault: -3,
+        mTarget: 0,
+        mMin: -5,
+        mMax: 5,
+        mStep: 0.05,
+        f1Raw: "2*x + m",
+        f2Raw: "x^2 - 2*x + 3",
+        f1Latex: "2x + m",
+        f2Latex: "x^2 - 2x + 3",
+        viewDefault: { centerX: 1, centerY: 2, scale: 58 },
+        buildSolution: (m, mTarget) => `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div class="font-bold text-slate-900 mb-1">Bước 1: Tính giá trị hàm số tại $x_0 = 1$</div>
+            <div class="tex-block" data-tex="f(1) = 1^2 - 2\\cdot 1 + 3 = 2"></div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div class="font-bold text-slate-900 mb-1">Bước 2: Tính giới hạn trái và giới hạn phải tại $x_0 = 1$</div>
+            <div class="tex-block" data-tex="\\lim_{x \\to 1^+} f(x) = \\lim_{x \\to 1^+} (x^2 - 2x + 3) = 2"></div>
+            <div class="tex-block mt-1" data-tex="\\lim_{x \\to 1^-} f(x) = \\lim_{x \\to 1^-} (2x + m) = 2 + m"></div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div class="font-bold text-slate-900 mb-1">Bước 3: Điều kiện để hàm số liên tục tại $x_0 = 1$</div>
+            <div class="tex-block" data-tex="\\lim_{x \\to 1^-} f(x) = \\lim_{x \\to 1^+} f(x) = f(1)"></div>
+          </div>
+          <div class="p-3 rounded-xl bg-indigo-50/80 border border-indigo-200">
+            <div class="font-bold text-indigo-950 mb-1">Bước 4: Giải phương trình tìm tham số $m$</div>
+            <div class="tex-block" data-tex="\\iff 2 + m = 2 \\iff m = 0"></div>
+          </div>
+        `
+      },
+      {
+        id: 2,
+        subtitle: "Dạng 3 • Khử dạng vô định chứa căn thức",
+        branchType: "le-right", // f1 cho x <= x0, f2 cho x > x0
+        x0: 1,
+        mDefault: 1,
+        mTarget: -0.25,
+        mMin: -3,
+        mMax: 3,
+        mStep: 0.05,
+        f1Raw: "m*x + 0.5",
+        f2Raw: "(sqrt(x + 3) - 2)/(x - 1)",
+        f1Latex: "mx + \\dfrac{1}{2}",
+        f2Latex: "\\dfrac{\\sqrt{x + 3} - 2}{x - 1}",
+        viewDefault: { centerX: 1, centerY: 0.5, scale: 85 },
+        buildSolution: (m, mTarget) => `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div class="font-bold text-slate-900 mb-1">Bước 1: Tính giá trị hàm số tại $x_0 = 1$</div>
+            <div class="tex-block" data-tex="f(1) = m\\cdot 1 + \\dfrac{1}{2} = m + \\dfrac{1}{2}"></div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div class="font-bold text-slate-900 mb-1">Bước 2: Tính giới hạn một bên tại $x_0 = 1$</div>
+            <div class="tex-block" data-tex="\\lim_{x \\to 1^-} f(x) = \\lim_{x \\to 1^-} \\left(mx + \\dfrac{1}{2}\\right) = m + \\dfrac{1}{2}"></div>
+            <div class="tex-block mt-1" data-tex="\\lim_{x \\to 1^+} f(x) = \\lim_{x \\to 1^+} \\dfrac{(\\sqrt{x+3}-2)(\\sqrt{x+3}+2)}{(x-1)(\\sqrt{x+3}+2)} = \\lim_{x \\to 1^+} \\dfrac{1}{\\sqrt{x+3}+2} = \\dfrac{1}{4}"></div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div class="font-bold text-slate-900 mb-1">Bước 3: Điều kiện để hàm số liên tục tại $x_0 = 1$</div>
+            <div class="tex-block" data-tex="\\lim_{x \\to 1^-} f(x) = \\lim_{x \\to 1^+} f(x) = f(1)"></div>
+          </div>
+          <div class="p-3 rounded-xl bg-indigo-50/80 border border-indigo-200">
+            <div class="font-bold text-indigo-950 mb-1">Bước 4: Giải phương trình tìm tham số $m$</div>
+            <div class="tex-block" data-tex="\\iff m + \\dfrac{1}{2} = \\dfrac{1}{4} \\iff m = -\\dfrac{1}{4} = -0.25"></div>
+          </div>
+        `
+      },
+      {
+        id: 3,
+        subtitle: "Dạng 4 • Giới hạn lượng giác cơ bản",
+        branchType: "le-right", // f1 cho x <= x0, f2 cho x > x0
+        x0: 0,
+        mDefault: -1,
+        mTarget: 2,
+        mMin: -3,
+        mMax: 5,
+        mStep: 0.05,
+        f1Raw: "x^2 - 3*x + m",
+        f2Raw: "sin(2*x)/x",
+        f1Latex: "x^2 - 3x + m",
+        f2Latex: "\\dfrac{\\sin(2x)}{x}",
+        viewDefault: { centerX: 0, centerY: 1.5, scale: 65 },
+        buildSolution: (m, mTarget) => `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div class="font-bold text-slate-900 mb-1">Bước 1: Tính giá trị hàm số tại $x_0 = 0$</div>
+            <div class="tex-block" data-tex="f(0) = 0^2 - 3\\cdot 0 + m = m"></div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div class="font-bold text-slate-900 mb-1">Bước 2: Tính giới hạn một bên tại $x_0 = 0$</div>
+            <div class="tex-block" data-tex="\\lim_{x \\to 0^-} f(x) = \\lim_{x \\to 0^-} (x^2 - 3x + m) = m"></div>
+            <div class="tex-block mt-1" data-tex="\\lim_{x \\to 0^+} f(x) = \\lim_{x \\to 0^+} \\dfrac{\\sin(2x)}{x} = \\lim_{x \\to 0^+} 2\\cdot \\dfrac{\\sin(2x)}{2x} = 2"></div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div class="font-bold text-slate-900 mb-1">Bước 3: Điều kiện để hàm số liên tục tại $x_0 = 0$</div>
+            <div class="tex-block" data-tex="\\lim_{x \\to 0^-} f(x) = \\lim_{x \\to 0^+} f(x) = f(0)"></div>
+          </div>
+          <div class="p-3 rounded-xl bg-indigo-50/80 border border-indigo-200">
+            <div class="font-bold text-indigo-950 mb-1">Bước 4: Giải phương trình tìm tham số $m$</div>
+            <div class="tex-block" data-tex="\\iff m = 2"></div>
+          </div>
+        `
+      },
+      {
+        id: 4,
+        subtitle: "Dạng 5 • Chế độ Tự nhập hàm số tùy ý",
+        branchType: "left-ge",
+        x0: 1,
+        mDefault: 0,
+        mTarget: 0,
+        mMin: -8,
+        mMax: 8,
+        mStep: 0.05,
+        f1Raw: "(x^2 - 1)/(x - 1)",
+        f2Raw: "2*x + m",
+        f1Latex: "\\dfrac{x^2 - 1}{x - 1}",
+        f2Latex: "2x + m",
+        viewDefault: { centerX: 1, centerY: 2, scale: 60 },
+        buildSolution: null // Sẽ tự động sinh giải số cho chế độ tự nhập
+      }
+    ];
+
+    // =========================================================================
+    // 3. TRẠNG THÁI ỨNG DỤNG (STATE)
+    // =========================================================================
+    const appState = {
+      activePresetIndex: 0,
+      branchType: "neq-eq", // 'left-ge' | 'le-right' | 'neq-eq'
+      x0: 2,
+      m: 1,
+      mTarget: 4,
+      mMin: -2,
+      mMax: 8,
+      mStep: 0.05,
+      f1Raw: "(x^2 - 4)/(x - 2)",
+      f2Raw: "m",
+      f1Latex: "\\dfrac{x^2 - 4}{x - 2}",
+      f2Latex: "m",
+      f1Fn: null,
+      f2Fn: null,
+      // Camera Canvas
+      centerX: 2,
+      centerY: 3,
+      scale: 55, // pixels per 1 math unit
+      isDragging: false,
+      dragStartX: 0,
+      dragStartY: 0,
+      dragStartCenterX: 0,
+      dragStartCenterY: 0,
+      // Điểm thử lân cận
+      probeEnabled: false,
+      probeOffset: -0.6,
+      // Animation tìm m
+      animFrameId: null
+    };
+
+    // =========================================================================
+    // 4. TÍNH TOÁN TOÁN HỌC & GIẢI TỰ ĐỘNG CHO HÀM TỰ NHẬP
+    // =========================================================================
+    // Giải tuyến tính hoặc tìm nghiệm số g(m) = 0 để hai giới hạn và f(x0) bằng nhau
+    function solveTargetMAutomatically() {
+      const { branchType, x0, f1Fn, f2Fn } = appState;
+      if (!f1Fn || !f2Fn) return null;
+
+      // Hàm độ lệch có dấu diff(m)
+      const signedDiff = (mVal) => {
+        if (branchType === 'neq-eq') {
+          const lim = computeOneSidedLimit(f1Fn, x0, mVal, 1);
+          const val = f2Fn(x0, mVal);
+          return val - lim;
+        } else if (branchType === 'left-ge') {
+          const limL = computeOneSidedLimit(f1Fn, x0, mVal, -1);
+          const limR = computeOneSidedLimit(f2Fn, x0, mVal, 1);
+          return limR - limL;
+        } else {
+          const limL = computeOneSidedLimit(f1Fn, x0, mVal, -1);
+          const limR = computeOneSidedLimit(f2Fn, x0, mVal, 1);
+          return limL - limR;
+        }
+      };
+
+      const d0 = signedDiff(0);
+      const d1 = signedDiff(1);
+      if (!Number.isFinite(d0) || !Number.isFinite(d1)) return null;
+
+      // Kiểm tra nếu là hàm tuyến tính theo m: d(m) = a*m + b
+      const slope = d1 - d0;
+      if (Math.abs(slope) > 1e-7) {
+        const mCand = -d0 / slope;
+        if (Math.abs(signedDiff(mCand)) < 1e-4) {
+          return Math.round(mCand * 10000) / 10000;
+        }
+      }
+
+      // Nếu phi tuyến, dùng phương pháp chia đôi (Bisection) trên [-50, 50]
+      let a = -50, b = 50;
+      const stepScan = 0.5;
+      for (let x = -50; x < 50; x += stepScan) {
+        const fa = signedDiff(x);
+        const fb = signedDiff(x + stepScan);
+        if (Math.abs(fa) < 1e-5) return Math.round(x * 10000) / 10000;
+        if (fa * fb < 0) {
+          a = x;
+          b = x + stepScan;
+          for (let iter = 0; iter < 50; iter++) {
+            const mid = 0.5 * (a + b);
+            const fm = signedDiff(mid);
+            if (Math.abs(fm) < 1e-7) return Math.round(mid * 10000) / 10000;
+            if (fa * fm <= 0) b = mid;
+            else a = mid;
+          }
+          return Math.round(0.5 * (a + b) * 10000) / 10000;
+        }
+      }
+      return null;
+    }
+
+    // Đánh giá toàn bộ thông số tại giá trị m hiện tại
+    function evaluateAtCurrentM() {
+      const { branchType, x0, m, f1Fn, f2Fn } = appState;
+      let limLeft, limRight, fx0;
+
+      if (branchType === 'neq-eq') {
+        limLeft = computeOneSidedLimit(f1Fn, x0, m, -1);
+        limRight = computeOneSidedLimit(f1Fn, x0, m, 1);
+        fx0 = f2Fn(x0, m);
+      } else if (branchType === 'left-ge') {
+        limLeft = computeOneSidedLimit(f1Fn, x0, m, -1);
+        limRight = computeOneSidedLimit(f2Fn, x0, m, 1);
+        fx0 = f2Fn(x0, m);
+      } else {
+        limLeft = computeOneSidedLimit(f1Fn, x0, m, -1);
+        limRight = computeOneSidedLimit(f2Fn, x0, m, 1);
+        fx0 = f1Fn(x0, m);
+      }
+
+      const valid = Number.isFinite(limLeft) && Number.isFinite(limRight) && Number.isFinite(fx0);
+      const gap = valid
+        ? Math.max(Math.abs(limLeft - limRight), Math.abs(limLeft - fx0), Math.abs(limRight - fx0))
+        : Infinity;
+      const isContinuous = valid && gap < 1e-3;
+
+      return { limLeft, limRight, fx0, gap, isContinuous };
+    }
+
+    // =========================================================================
+    // 5. RENDER CÔNG THỨC KATEX & CẬP NHẬT UI BÊN PHẢI
+    // =========================================================================
+    function renderKaTeXElements() {
+      document.querySelectorAll('.tex-block').forEach(el => {
+        const tex = el.getAttribute('data-tex');
+        if (tex && window.katex) {
+          try {
+            katex.render(tex, el, { throwOnError: false, displayMode: false });
+          } catch {
+            el.textContent = tex;
+          }
+        }
+      });
+    }
+
+    function renderMainFormula() {
+      const container = document.getElementById('formula-display');
+      const { branchType, x0, f1Latex, f2Latex } = appState;
+      let cond1 = "", cond2 = "";
+      if (branchType === 'neq-eq') {
+        cond1 = `\\text{khi } x \\neq ${x0}`;
+        cond2 = `\\text{khi } x = ${x0}`;
+      } else if (branchType === 'left-ge') {
+        cond1 = `\\text{khi } x < ${x0}`;
+        cond2 = `\\text{khi } x \\ge ${x0}`;
+      } else {
+        cond1 = `\\text{khi } x \\le ${x0}`;
+        cond2 = `\\text{khi } x > ${x0}`;
+      }
+
+      const fullTex = `f(x) = \\begin{cases} ${f1Latex} & ${cond1} \\\\[6pt] ${f2Latex} & ${cond2} \\end{cases}`;
+      if (window.katex) {
+        katex.render(fullTex, container, { throwOnError: false, displayMode: true });
+      } else {
+        container.textContent = fullTex;
+      }
+
+      document.getElementById('x0-badge').innerHTML = `Điểm xét tính liên tục: <strong class="text-slate-900">x₀ = ${x0}</strong>`;
+
+      // Cập nhật chú giải màu sắc trên Canvas
+      const l1 = document.getElementById('legend-branch1');
+      const l2Wrap = document.getElementById('legend-branch2-wrap');
+      const l2 = document.getElementById('legend-branch2');
+      if (branchType === 'neq-eq') {
+        l1.textContent = `Nhánh x ≠ ${x0}`;
+        l2Wrap.classList.add('hidden');
+      } else if (branchType === 'left-ge') {
+        l1.textContent = `Nhánh trái (x < ${x0})`;
+        l2.textContent = `Nhánh phải (x ≥ ${x0})`;
+        l2Wrap.classList.remove('hidden');
+      } else {
+        l1.textContent = `Nhánh trái (x ≤ ${x0})`;
+        l2.textContent = `Nhánh phải (x > ${x0})`;
+        l2Wrap.classList.remove('hidden');
+      }
+    }
+
+    function updateStatusAndSolution() {
+      const { limLeft, limRight, fx0, gap, isContinuous } = evaluateAtCurrentM();
+      const { x0, m, mTarget, activePresetIndex, branchType } = appState;
+
+      // Cập nhật 3 ô giá trị
+      document.getElementById('lbl-lim-left').textContent = `lim (x → ${x0}⁻)`;
+      document.getElementById('lbl-lim-right').textContent = `lim (x → ${x0}⁺)`;
+      document.getElementById('lbl-fx0-title').textContent = `Giá trị f(${x0})`;
+      document.getElementById('lbl-fx0').textContent = `Tại x = ${x0}`;
+
+      document.getElementById('val-lim-left').textContent = formatNumberNice(limLeft);
+      document.getElementById('val-lim-right').textContent = formatNumberNice(limRight);
+      document.getElementById('val-fx0').textContent = formatNumberNice(fx0);
+
+      // Cập nhật thẻ trạng thái
+      const statusCard = document.getElementById('status-card');
+      const statusIcon = document.getElementById('status-icon');
+      const statusTitle = document.getElementById('status-title');
+      const statusDesc = document.getElementById('status-desc');
+      const gapBar = document.getElementById('jump-gap-bar');
+      const valGap = document.getElementById('val-gap');
+
+      if (isContinuous) {
+        statusCard.className = "rounded-2xl border-2 p-4 sm:p-5 transition-all duration-300 bg-emerald-50/90 border-emerald-400 continuous-glow";
+        statusIcon.className = "w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-sm";
+        statusIcon.innerHTML = `
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        `;
+        statusTitle.className = "text-sm sm:text-base font-extrabold text-emerald-900 uppercase tracking-tight";
+        statusTitle.textContent = `HÀM SỐ LIÊN TỤC TẠI x₀ = ${x0}`;
+        statusDesc.className = "text-xs sm:text-sm text-emerald-800 mt-0.5";
+        statusDesc.textContent = `Tuyệt vời! Tại m = ${formatNumberNice(m)}, hai nhánh đồ thị nối liền khít tại điểm (${x0}; ${formatNumberNice(fx0)}).`;
+        gapBar.className = "mt-2.5 px-3 py-1.5 rounded-lg bg-white/90 border border-emerald-200 flex items-center justify-between text-xs";
+        valGap.className = "font-bold text-emerald-700";
+        valGap.textContent = "0 (Khớp hoàn toàn)";
+      } else {
+        statusCard.className = "rounded-2xl border-2 p-4 sm:p-5 transition-all duration-300 bg-rose-50/80 border-rose-200";
+        statusIcon.className = "w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 mt-0.5";
+        statusIcon.innerHTML = `
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        `;
+        statusTitle.className = "text-sm sm:text-base font-extrabold text-rose-800 uppercase tracking-tight";
+        statusTitle.textContent = `HÀM SỐ GIÁN ĐOẠN TẠI x₀ = ${x0}`;
+        statusDesc.className = "text-xs sm:text-sm text-rose-700 mt-0.5";
+        statusDesc.textContent = Number.isFinite(gap)
+          ? `Đồ thị bị đứt gãy tại x₀ = ${x0}. Hãy điều chỉnh m hoặc bấm nút "Tìm m" bên trên.`
+          : `Giới hạn hoặc giá trị hàm số không hữu hạn tại x₀ = ${x0}.`;
+        gapBar.className = "mt-2.5 px-3 py-1.5 rounded-lg bg-white/80 border border-rose-200/80 flex items-center justify-between text-xs";
+        valGap.className = "font-bold text-rose-700";
+        valGap.textContent = Number.isFinite(gap) ? gap.toFixed(3) : "∞";
+      }
+
+      // Cập nhật Bảng lời giải chi tiết
+      const stepsEl = document.getElementById('solution-steps');
+      const preset = PRESETS[activePresetIndex];
+      if (preset && preset.buildSolution) {
+        stepsEl.innerHTML = preset.buildSolution(m, mTarget);
+      } else {
+        // Lời giải tự động cho chế độ Tự nhập hàm
+        const targetStr = mTarget !== null ? formatLatexNumber(mTarget) : "\\text{Không tồn tại } m";
+        const step2Tex = branchType === 'neq-eq'
+          ? `\\lim_{x \\to ${x0}} f(x) = ${formatLatexNumber(limLeft)}`
+          : `\\lim_{x \\to ${x0}^-} f(x) = ${formatLatexNumber(limLeft)}, \\quad \\lim_{x \\to ${x0}^+} f(x) = ${formatLatexNumber(limRight)}`;
+
+        stepsEl.innerHTML = `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div class="font-bold text-slate-900 mb-1">Bước 1: Giá trị hàm số tại $x_0 = ${x0}$ (với $m = ${formatLatexNumber(m)}$)</div>
+            <div class="tex-block" data-tex="f(${x0}) = ${formatLatexNumber(fx0)}"></div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div class="font-bold text-slate-900 mb-1">Bước 2: Giới hạn của hàm số khi $x \\to ${x0}$</div>
+            <div class="tex-block" data-tex="${step2Tex}"></div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div class="font-bold text-slate-900 mb-1">Bước 3: Điều kiện để hàm số liên tục tại $x_0 = ${x0}$</div>
+            <div class="tex-block" data-tex="\\lim_{x \\to ${x0}^-} f(x) = \\lim_{x \\to ${x0}^+} f(x) = f(${x0})"></div>
+          </div>
+          <div class="p-3 rounded-xl bg-indigo-50/80 border border-indigo-200">
+            <div class="font-bold text-indigo-950 mb-1">Bước 4: Nghiệm tham số $m$ tìm được</div>
+            <div class="tex-block" data-tex="\\implies m = ${targetStr}"></div>
+          </div>
+        `;
+      }
+      renderKaTeXElements();
+    }
+
+    // =========================================================================
+    // 6. VẼ ĐỒ THỊ HTML5 CANVAS ĐỘ PHÂN GIẢI CAO (RETINA)
+    // =========================================================================
+    const canvas = document.getElementById('graph-canvas');
+    const ctx = canvas.getContext('2d');
+
+    function mathToScreen(x, y, width, height) {
+      const sx = width / 2 + (x - appState.centerX) * appState.scale;
+      const sy = height / 2 - (y - appState.centerY) * appState.scale;
+      return { sx, sy };
+    }
+
+    function screenToMath(sx, sy, width, height) {
+      const x = appState.centerX + (sx - width / 2) / appState.scale;
+      const y = appState.centerY - (sy - height / 2) / appState.scale;
+      return { x, y };
+    }
+
+    // Tính bước chia lưới đẹp (1, 2, 5 * 10^k)
+    function getNiceGridStep(scale) {
+      const minPx = 58;
+      const rawStep = minPx / scale;
+      const pow10 = Math.pow(10, Math.floor(Math.log10(rawStep)));
+      const norm = rawStep / pow10;
+      if (norm < 1.5) return 1 * pow10;
+      if (norm < 3.5) return 2 * pow10;
+      if (norm < 7.5) return 5 * pow10;
+      return 10 * pow10;
+    }
+
+    function drawPointCircle(sx, sy, color, isFilled, glow = false) {
+      ctx.save();
+      if (glow) {
+        ctx.beginPath();
+        ctx.arc(sx, sy, 12, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(16, 185, 129, 0.25)";
+        ctx.fill();
+      }
+      ctx.beginPath();
+      ctx.arc(sx, sy, 5.5, 0, Math.PI * 2);
+      if (isFilled) {
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#ffffff";
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = color;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawDashedGuide(x0, yVal, color, labelText, width, height) {
+      if (!Number.isFinite(yVal)) return;
+      const pt = mathToScreen(x0, yVal, width, height);
+      const yAxis = mathToScreen(0, yVal, width, height);
+
+      if (pt.sy < -20 || pt.sy > height + 20) return;
+
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(pt.sx, pt.sy);
+      ctx.lineTo(yAxis.sx, pt.sy);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Nhãn giá trị trên trục Oy
+      const badgeX = Math.min(Math.max(yAxis.sx - 6, 48), width - 10);
+      ctx.font = "600 11px 'Be Vietnam Pro', sans-serif";
+      const textW = ctx.measureText(labelText).width;
+      ctx.fillStyle = "rgba(255,255,255,0.92)";
+      ctx.fillRect(badgeX - textW - 6, pt.sy - 9, textW + 8, 18);
+      ctx.fillStyle = color;
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      ctx.fillText(labelText, badgeX - 2, pt.sy);
+      ctx.restore();
+    }
+
+    function drawCurveSegment(fn, xStart, xEnd, m, color, width, height) {
+      if (!fn || xEnd <= xStart) return;
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.8;
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+
+      const samples = Math.max(300, Math.floor((xEnd - xStart) * appState.scale * 1.5));
+      const dx = (xEnd - xStart) / samples;
+      let penDown = false;
+      let prevSy = null;
+
+      ctx.beginPath();
+      for (let i = 0; i <= samples; i++) {
+        const x = xStart + i * dx;
+        const y = fn(x, m);
+        if (!Number.isFinite(y) || Math.abs(y) > 1e4) {
+          penDown = false;
+          prevSy = null;
+          continue;
+        }
+        const { sx, sy } = mathToScreen(x, y, width, height);
+        // Ngắt nét nếu gặp tiệm cận đứng nhảy vọt
+        if (prevSy !== null && Math.abs(sy - prevSy) > height * 0.85) {
+          penDown = false;
+        }
+        if (!penDown) {
+          ctx.moveTo(sx, sy);
+          penDown = true;
+        } else {
+          ctx.lineTo(sx, sy);
+        }
+        prevSy = sy;
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function renderCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const width = rect.width;
+      const height = rect.height;
+
+      if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) {
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+      }
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      // Nền trắng sạch
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, width, height);
+
+      const topLeft = screenToMath(0, 0, width, height);
+      const bottomRight = screenToMath(width, height, width, height);
+      const xMin = topLeft.x;
+      const xMax = bottomRight.x;
+      const yMax = topLeft.y;
+      const yMin = bottomRight.y;
+
+      const step = getNiceGridStep(appState.scale);
+      const decimals = step < 1 ? Math.max(1, -Math.floor(Math.log10(step))) : 0;
+
+      // 1. Vẽ lưới tọa độ phụ và chính
+      ctx.lineWidth = 1;
+      const firstGridX = Math.floor(xMin / step) * step;
+      for (let gx = firstGridX; gx <= xMax; gx += step) {
+        const { sx } = mathToScreen(gx, 0, width, height);
+        ctx.strokeStyle = Math.abs(gx) < 1e-9 ? "#64748b" : "#f1f5f9";
+        ctx.beginPath();
+        ctx.moveTo(sx, 0);
+        ctx.lineTo(sx, height);
+        ctx.stroke();
+      }
+
+      const firstGridY = Math.floor(yMin / step) * step;
+      for (let gy = firstGridY; gy <= yMax; gy += step) {
+        const { sy } = mathToScreen(0, gy, width, height);
+        ctx.strokeStyle = Math.abs(gy) < 1e-9 ? "#64748b" : "#f1f5f9";
+        ctx.beginPath();
+        ctx.moveTo(0, sy);
+        ctx.lineTo(width, sy);
+        ctx.stroke();
+      }
+
+      // 2. Vẽ trục Ox, Oy và mũi tên
+      const origin = mathToScreen(0, 0, width, height);
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 1.6;
+
+      // Trục Ox
+      if (origin.sy >= 0 && origin.sy <= height) {
+        ctx.beginPath();
+        ctx.moveTo(0, origin.sy);
+        ctx.lineTo(width - 4, origin.sy);
+        ctx.stroke();
+        // Mũi tên Ox
+        ctx.fillStyle = "#475569";
+        ctx.beginPath();
+        ctx.moveTo(width - 2, origin.sy);
+        ctx.lineTo(width - 10, origin.sy - 4);
+        ctx.lineTo(width - 10, origin.sy + 4);
+        ctx.fill();
+        ctx.font = "italic bold 13px Georgia, serif";
+        ctx.fillText("x", width - 16, origin.sy - 10);
+      }
+
+      // Trục Oy
+      if (origin.sx >= 0 && origin.sx <= width) {
+        ctx.beginPath();
+        ctx.moveTo(origin.sx, height);
+        ctx.lineTo(origin.sx, 4);
+        ctx.stroke();
+        // Mũi tên Oy
+        ctx.fillStyle = "#475569";
+        ctx.beginPath();
+        ctx.moveTo(origin.sx, 2);
+        ctx.lineTo(origin.sx - 4, 10);
+        ctx.lineTo(origin.sx + 4, 10);
+        ctx.fill();
+        ctx.font = "italic bold 13px Georgia, serif";
+        ctx.fillText("y", origin.sx + 10, 14);
+      }
+
+      // 3. Chia số trên hai trục
+      ctx.fillStyle = "#64748b";
+      ctx.font = "500 11px 'Be Vietnam Pro', sans-serif";
+      const labelYPos = Math.min(Math.max(origin.sy + 14, 14), height - 8);
+      for (let gx = firstGridX; gx <= xMax; gx += step) {
+        if (Math.abs(gx) < 1e-9) continue;
+        const { sx } = mathToScreen(gx, 0, width, height);
+        if (sx > 20 && sx < width - 20) {
+          ctx.textAlign = "center";
+          ctx.fillText(gx.toFixed(decimals), sx, labelYPos);
+        }
+      }
+
+      const labelXPos = Math.min(Math.max(origin.sx - 8, 28), width - 12);
+      for (let gy = firstGridY; gy <= yMax; gy += step) {
+        if (Math.abs(gy) < 1e-9) continue;
+        const { sy } = mathToScreen(0, gy, width, height);
+        if (sy > 16 && sy < height - 16) {
+          ctx.textAlign = "right";
+          ctx.fillText(gy.toFixed(decimals), labelXPos, sy + 4);
+        }
+      }
+
+      // Gốc O
+      if (origin.sx > 12 && origin.sx < width - 12 && origin.sy > 12 && origin.sy < height - 12) {
+        ctx.textAlign = "right";
+        ctx.fillText("O", origin.sx - 6, origin.sy + 14);
+      }
+
+      // 4. Đường nét đứt đứng x = x0
+      const { x0, m, branchType, f1Fn, f2Fn } = appState;
+      const x0Screen = mathToScreen(x0, 0, width, height).sx;
+      if (x0Screen >= -10 && x0Screen <= width + 10) {
+        ctx.save();
+        ctx.setLineDash([6, 5]);
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(x0Screen, 0);
+        ctx.lineTo(x0Screen, height);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Nhãn x = x0 ở đỉnh
+        ctx.fillStyle = "#334155";
+        ctx.font = "bold 11px 'Be Vietnam Pro', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`x₀ = ${x0}`, x0Screen, 16);
+        ctx.restore();
+      }
+
+      // 5. Vẽ các nhánh đồ thị
+      const eps = 1e-4;
+      const blueColor = "#2563eb";
+      const violetColor = "#7c3aed";
+
+      if (branchType === 'neq-eq') {
+        drawCurveSegment(f1Fn, xMin, x0 - eps, m, blueColor, width, height);
+        drawCurveSegment(f1Fn, x0 + eps, xMax, m, blueColor, width, height);
+      } else {
+        drawCurveSegment(f1Fn, xMin, x0 - eps, m, blueColor, width, height);
+        drawCurveSegment(f2Fn, x0 + eps, xMax, m, violetColor, width, height);
+      }
+
+      // 6. Vẽ các điểm đầu mút (tròn rỗng ○ và tròn đặc ●) cùng đường gióng ngang
+      const { limLeft, limRight, fx0, isContinuous } = evaluateAtCurrentM();
+      const pointColor = isContinuous ? "#10b981" : "#e11d48";
+
+      if (branchType === 'neq-eq') {
+        // Đường gióng ngang
+        if (!isContinuous) {
+          drawDashedGuide(x0, limLeft, blueColor, `lim = ${formatNumberNice(limLeft)}`, width, height);
+        }
+        drawDashedGuide(x0, fx0, pointColor, `f(${x0}) = ${formatNumberNice(fx0)}`, width, height);
+
+        // Điểm tròn rỗng tại giới hạn của nhánh x != x0
+        if (Number.isFinite(limLeft) && !isContinuous) {
+          const pLim = mathToScreen(x0, limLeft, width, height);
+          drawPointCircle(pLim.sx, pLim.sy, blueColor, false, false);
+        }
+        // Điểm tròn đặc tại (x0, f(x0))
+        if (Number.isFinite(fx0)) {
+          const pVal = mathToScreen(x0, fx0, width, height);
+          drawPointCircle(pVal.sx, pVal.sy, pointColor, true, isContinuous);
+        }
+      } else if (branchType === 'left-ge') {
+        // Nhánh trái x < x0 (rỗng tại limLeft), Nhánh phải x >= x0 (đặc tại fx0 = limRight)
+        if (!isContinuous) {
+          drawDashedGuide(x0, limLeft, blueColor, `L⁻ = ${formatNumberNice(limLeft)}`, width, height);
+        }
+        drawDashedGuide(x0, fx0, pointColor, `f(${x0}) = ${formatNumberNice(fx0)}`, width, height);
+
+        if (Number.isFinite(limLeft) && !isContinuous) {
+          const pLeft = mathToScreen(x0, limLeft, width, height);
+          drawPointCircle(pLeft.sx, pLeft.sy, blueColor, false, false);
+        }
+        if (Number.isFinite(fx0)) {
+          const pRight = mathToScreen(x0, fx0, width, height);
+          drawPointCircle(pRight.sx, pRight.sy, pointColor, true, isContinuous);
+        }
+      } else {
+        // Nhánh trái x <= x0 (đặc tại fx0 = limLeft), Nhánh phải x > x0 (rỗng tại limRight)
+        if (!isContinuous) {
+          drawDashedGuide(x0, limRight, violetColor, `L⁺ = ${formatNumberNice(limRight)}`, width, height);
+        }
+        drawDashedGuide(x0, fx0, pointColor, `f(${x0}) = ${formatNumberNice(fx0)}`, width, height);
+
+        if (Number.isFinite(limRight) && !isContinuous) {
+          const pRight = mathToScreen(x0, limRight, width, height);
+          drawPointCircle(pRight.sx, pRight.sy, violetColor, false, false);
+        }
+        if (Number.isFinite(fx0)) {
+          const pLeft = mathToScreen(x0, fx0, width, height);
+          drawPointCircle(pLeft.sx, pLeft.sy, pointColor, true, isContinuous);
+        }
+      }
+
+      // 7. Vẽ điểm thử lân cận x -> x0 nếu đang bật
+      if (appState.probeEnabled) {
+        let offset = appState.probeOffset;
+        if (Math.abs(offset) < 1e-4) offset = offset >= 0 ? 1e-4 : -1e-4;
+        const px = x0 + offset;
+        let py = NaN;
+        if (branchType === 'neq-eq') {
+          py = f1Fn(px, m);
+        } else if (branchType === 'left-ge') {
+          py = px < x0 ? f1Fn(px, m) : f2Fn(px, m);
+        } else {
+          py = px <= x0 ? f1Fn(px, m) : f2Fn(px, m);
+        }
+
+        const readout = document.getElementById('probe-readout');
+        readout.textContent = `x = ${px.toFixed(4)} → f(x) = ${Number.isFinite(py) ? py.toFixed(4) : 'KXD'}`;
+
+        if (Number.isFinite(py)) {
+          const pScreen = mathToScreen(px, py, width, height);
+          const xAxisScreen = mathToScreen(px, 0, width, height);
+
+          ctx.save();
+          ctx.setLineDash([3, 3]);
+          ctx.strokeStyle = "#0d9488";
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.moveTo(pScreen.sx, pScreen.sy);
+          ctx.lineTo(xAxisScreen.sx, xAxisScreen.sy);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Điểm thử màu xanh ngọc
+          drawPointCircle(pScreen.sx, pScreen.sy, "#0d9488", true, true);
+          ctx.restore();
+        }
+      }
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 7. QUẢN LÝ CHUYỂN DẠNG BÀI, THANH TRƯỢT m & HOẠT ẢNH TÌM m
+    // =========================================================================
+    function syncMControls(newM) {
+      if (appState.animFrameId) {
+        cancelAnimationFrame(appState.animFrameId);
+        appState.animFrameId = null;
+      }
+      appState.m = Math.round(newM * 10000) / 10000;
+      const slider = document.getElementById('m-slider');
+      const input = document.getElementById('m-input');
+
+      // Mở rộng khoảng slider nếu người dùng nhập số vượt biên
+      if (appState.m < parseFloat(slider.min)) {
+        slider.min = Math.floor(appState.m - 2);
+        document.getElementById('m-min-label').textContent = slider.min;
+      }
+      if (appState.m > parseFloat(slider.max)) {
+        slider.max = Math.ceil(appState.m + 2);
+        document.getElementById('m-max-label').textContent = slider.max;
+      }
+
+      slider.value = appState.m;
+      input.value = appState.m;
+
+      updateStatusAndSolution();
+      renderCanvas();
+    }
+
+    function loadPreset(index) {
+      const preset = PRESETS[index];
+      appState.activePresetIndex = index;
+
+      // Cập nhật active tab button
+      document.querySelectorAll('.preset-btn').forEach((btn, idx) => {
+        if (idx === index) {
+          btn.className = idx === 4
+            ? "preset-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-amber-500 text-slate-950 shadow-sm flex items-center gap-1"
+            : "preset-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-indigo-600 text-white shadow-sm";
+        } else {
+          btn.className = idx === 4
+            ? "preset-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-amber-500/20 text-amber-200 border border-amber-400/30 hover:bg-amber-500/30 flex items-center gap-1"
+            : "preset-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-white/10 text-slate-200 hover:bg-white/20";
+        }
+      });
+
+      const customPanel = document.getElementById('custom-function-panel');
+      if (index === 4) {
+        customPanel.classList.remove('hidden');
+        document.getElementById('preset-subtitle').textContent = preset.subtitle;
+        applyCustomFunction();
+        return;
+      } else {
+        customPanel.classList.add('hidden');
+      }
+
+      appState.branchType = preset.branchType;
+      appState.x0 = preset.x0;
+      appState.m = preset.mDefault;
+      appState.mTarget = preset.mTarget;
+      appState.mMin = preset.mMin;
+      appState.mMax = preset.mMax;
+      appState.mStep = preset.mStep;
+      appState.f1Raw = preset.f1Raw;
+      appState.f2Raw = preset.f2Raw;
+      appState.f1Latex = preset.f1Latex;
+      appState.f2Latex = preset.f2Latex;
+      appState.f1Fn = compileMathExpression(preset.f1Raw);
+      appState.f2Fn = compileMathExpression(preset.f2Raw);
+
+      appState.centerX = preset.viewDefault.centerX;
+      appState.centerY = preset.viewDefault.centerY;
+      appState.scale = preset.viewDefault.scale;
+
+      const slider = document.getElementById('m-slider');
+      slider.min = preset.mMin;
+      slider.max = preset.mMax;
+      slider.step = preset.mStep;
+      document.getElementById('m-min-label').textContent = preset.mMin;
+      document.getElementById('m-max-label').textContent = preset.mMax;
+
+      document.getElementById('preset-subtitle').textContent = preset.subtitle;
+
+      renderMainFormula();
+      syncMControls(preset.mDefault);
+    }
+
+    function applyCustomFunction() {
+      const errorBox = document.getElementById('custom-error-msg');
+      errorBox.classList.add('hidden');
+
+      const branchType = document.getElementById('custom-branch-type').value;
+      const x0 = parseFloat(document.getElementById('custom-x0').value);
+      const f1Raw = document.getElementById('custom-f1').value;
+      const f2Raw = document.getElementById('custom-f2').value;
+
+      if (!Number.isFinite(x0)) {
+        errorBox.textContent = "Điểm x₀ phải là một số thực hợp lệ.";
+        errorBox.classList.remove('hidden');
+        return;
+      }
+
+      try {
+        const f1Fn = compileMathExpression(f1Raw);
+        const f2Fn = compileMathExpression(f2Raw);
+
+        appState.branchType = branchType;
+        appState.x0 = x0;
+        appState.f1Raw = f1Raw;
+        appState.f2Raw = f2Raw;
+        appState.f1Latex = `\\text{${f1Raw.replace(/\\/g, '')}}`;
+        appState.f2Latex = `\\text{${f2Raw.replace(/\\/g, '')}}`;
+        appState.f1Fn = f1Fn;
+        appState.f2Fn = f2Fn;
+
+        const solvedM = solveTargetMAutomatically();
+        appState.mTarget = solvedM;
+
+        // Căn góc nhìn vào lân cận x0
+        appState.centerX = x0;
+        const limPreview = computeOneSidedLimit(f1Fn, x0, appState.m, -1);
+        appState.centerY = Number.isFinite(limPreview) && Math.abs(limPreview) < 50 ? limPreview : 0;
+
+        renderMainFormula();
+        syncMControls(appState.m);
+      } catch (err) {
+        errorBox.textContent = err.message;
+        errorBox.classList.remove('hidden');
+      }
+    }
+
+    // Hoạt ảnh mượt đưa m từ giá trị hiện tại tới nghiệm mTarget
+    function animateToTargetM() {
+      const target = appState.mTarget;
+      if (target === null || !Number.isFinite(target)) {
+        return;
+      }
+      if (appState.animFrameId) {
+        cancelAnimationFrame(appState.animFrameId);
+      }
+
+      const startM = appState.m;
+      const duration = 650; // ms
+      const startTime = performance.now();
+
+      function step(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / duration);
+        // Easing cubic out
+        const ease = 1 - Math.pow(1 - t, 3);
+        const current = startM + (target - startM) * ease;
+
+        appState.m = Math.round(current * 10000) / 10000;
+        const slider = document.getElementById('m-slider');
+        if (appState.m < parseFloat(slider.min)) {
+          slider.min = Math.floor(appState.m - 2);
+          document.getElementById('m-min-label').textContent = slider.min;
+        }
+        if (appState.m > parseFloat(slider.max)) {
+          slider.max = Math.ceil(appState.m + 2);
+          document.getElementById('m-max-label').textContent = slider.max;
+        }
+        slider.value = appState.m;
+        document.getElementById('m-input').value = appState.m;
+
+        updateStatusAndSolution();
+        renderCanvas();
+
+        if (t < 1) {
+          appState.animFrameId = requestAnimationFrame(step);
+        } else {
+          appState.animFrameId = null;
+          syncMControls(target);
+        }
+      }
+
+      appState.animFrameId = requestAnimationFrame(step);
+    }
+
+    // =========================================================================
+    // 8. GẮN SỰ KIỆN TƯƠNG TÁC (MOUSE, TOUCH, SLIDER, RESIZE)
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      // Khởi tạo Dạng 1 mặc định
+      loadPreset(0);
+
+      // Chuyển tab preset
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          loadPreset(parseInt(btn.dataset.preset, 10));
+        });
+      });
+
+      // Cập nhật nhãn nhánh trong form tự nhập
+      document.getElementById('custom-branch-type').addEventListener('change', (e) => {
+        const val = e.target.value;
+        const l1 = document.getElementById('label-custom-f1');
+        const l2 = document.getElementById('label-custom-f2');
+        if (val === 'left-ge') {
+          l1.textContent = "Biểu thức Nhánh 1 (x < x₀)";
+          l2.textContent = "Biểu thức Nhánh 2 (x ≥ x₀)";
+        } else if (val === 'le-right') {
+          l1.textContent = "Biểu thức Nhánh 1 (x ≤ x₀)";
+          l2.textContent = "Biểu thức Nhánh 2 (x > x₀)";
+        } else {
+          l1.textContent = "Biểu thức Nhánh 1 (x ≠ x₀)";
+          l2.textContent = "Biểu thức Nhánh 2 (x = x₀)";
+        }
+      });
+
+      document.getElementById('btn-apply-custom').addEventListener('click', applyCustomFunction);
+
+      // Thanh trượt và ô nhập tham số m
+      document.getElementById('m-slider').addEventListener('input', (e) => {
+        syncMControls(parseFloat(e.target.value));
+      });
+      document.getElementById('m-input').addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value);
+        if (Number.isFinite(val)) {
+          syncMControls(val);
+        }
+      });
+      document.getElementById('btn-m-dec').addEventListener('click', () => {
+        syncMControls(appState.m - 0.05);
+      });
+      document.getElementById('btn-m-inc').addEventListener('click', () => {
+        syncMControls(appState.m + 0.05);
+      });
+
+      // Nút tìm m tự động
+      document.getElementById('btn-solve-m').addEventListener('click', animateToTargetM);
+
+      // Điều khiển Zoom & Reset góc nhìn
+      document.getElementById('btn-zoom-in').addEventListener('click', () => {
+        appState.scale = Math.min(300, appState.scale * 1.25);
+        renderCanvas();
+      });
+      document.getElementById('btn-zoom-out').addEventListener('click', () => {
+        appState.scale = Math.max(15, appState.scale / 1.25);
+        renderCanvas();
+      });
+      document.getElementById('btn-reset-view').addEventListener('click', () => {
+        const preset = PRESETS[appState.activePresetIndex];
+        appState.centerX = preset ? preset.viewDefault.centerX : appState.x0;
+        appState.centerY = preset ? preset.viewDefault.centerY : 0;
+        appState.scale = preset ? preset.viewDefault.scale : 60;
+        renderCanvas();
+      });
+
+      // Kéo thả (Pan) & Lăn chuột (Zoom) trên Canvas
+      canvas.addEventListener('pointerdown', (e) => {
+        appState.isDragging = true;
+        appState.dragStartX = e.clientX;
+        appState.dragStartY = e.clientY;
+        appState.dragStartCenterX = appState.centerX;
+        appState.dragStartCenterY = appState.centerY;
+        canvas.setPointerCapture(e.pointerId);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!appState.isDragging) return;
+        const dx = e.clientX - appState.dragStartX;
+        const dy = e.clientY - appState.dragStartY;
+        appState.centerX = appState.dragStartCenterX - dx / appState.scale;
+        appState.centerY = appState.dragStartCenterY + dy / appState.scale;
+        renderCanvas();
+      });
+
+      canvas.addEventListener('pointerup', (e) => {
+        appState.isDragging = false;
+        canvas.releasePointerCapture(e.pointerId);
+      });
+
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
+        appState.scale = Math.min(300, Math.max(15, appState.scale * factor));
+        renderCanvas();
+      }, { passive: false });
+
+      // Điểm thử lân cận x -> x0
+      const toggleProbe = document.getElementById('toggle-probe');
+      const probeControls = document.getElementById('probe-controls');
+      const probeReadout = document.getElementById('probe-readout');
+      const probeSlider = document.getElementById('probe-slider');
+
+      toggleProbe.addEventListener('change', (e) => {
+        appState.probeEnabled = e.target.checked;
+        probeControls.classList.toggle('hidden', !appState.probeEnabled);
+        probeReadout.classList.toggle('hidden', !appState.probeEnabled);
+        renderCanvas();
+      });
+
+      probeSlider.addEventListener('input', (e) => {
+        appState.probeOffset = parseFloat(e.target.value);
+        renderCanvas();
+      });
+
+      document.getElementById('btn-probe-left').addEventListener('click', () => {
+        appState.probeOffset = -0.01;
+        probeSlider.value = -0.01;
+        renderCanvas();
+      });
+
+      document.getElementById('btn-probe-right').addEventListener('click', () => {
+        appState.probeOffset = 0.01;
+        probeSlider.value = 0.01;
+        renderCanvas();
+      });
+
+      // Tự động vẽ lại khi đổi kích thước màn hình / iframe
+      window.addEventListener('resize', renderCanvas);
+    });
+  </script>
+</body>
+</html>
