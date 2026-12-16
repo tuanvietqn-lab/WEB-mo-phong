@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sơ Đồ Kiến Thức Tương Tác: Hàm Số Liên Tục - Toán 11</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- KaTeX for Math Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            background-image: 
+                linear-gradient(to right, rgba(203, 213, 225, 0.45) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(203, 213, 225, 0.45) 1px, transparent 1px);
+            background-size: 28px 28px;
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+
+        /* Hiệu ứng thẻ kiến thức có thể bấm */
+        .node-card {
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            cursor: pointer;
+            position: relative;
+        }
+
+        .node-card:hover {
+            transform: translateY(-4px) scale(1.015);
+            box-shadow: 0 12px 24px -6px rgba(15, 23, 42, 0.14);
+        }
+
+        .node-card:active {
+            transform: translateY(-1px) scale(0.995);
+        }
+
+        .node-card .click-badge {
+            opacity: 0.78;
+            transition: all 0.2s ease;
+        }
+
+        .node-card:hover .click-badge {
+            opacity: 1;
+            transform: translateX(2px);
+        }
+
+        /* Hiệu ứng nhịp đập nhẹ cho nút trung tâm */
+        @keyframes softPulse {
+            0%, 100% { box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.25), 0 0 0 0 rgba(59, 130, 246, 0.2); }
+            50% { box-shadow: 0 14px 30px -5px rgba(59, 130, 246, 0.35), 0 0 0 8px rgba(59, 130, 246, 0); }
+        }
+
+        .center-hub {
+            animation: softPulse 3.5s infinite ease-in-out;
+        }
+
+        /* Custom Scrollbar cho Modal */
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 999px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 999px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Đường nối SVG trên màn hình lớn */
+        #mindmap-connectors {
+            pointer-events: none;
+        }
+        
+        .katex {
+            font-size: 1.03em;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-blue-200 selection:text-blue-900">
+
+    <!-- Thanh công cụ trên cùng dành cho Giáo viên / Học sinh -->
+    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-md">
+                    <i class="fa-solid fa-diagram-project text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-800 leading-tight">
+                        SƠ ĐỒ KIẾN THỨC: <span class="text-blue-600">HÀM SỐ LIÊN TỤC</span>
+                    </h1>
+                    <p class="text-xs text-slate-500 font-medium">Toán học Lớp 11 • Nhấn vào từng thẻ kiến thức để luyện tập tương tác</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Thống kê tiến độ -->
+                <div class="hidden md:flex items-center gap-2 bg-slate-100 px-3.5 py-1.5 rounded-full border border-slate-200 text-xs font-semibold text-slate-700">
+                    <i class="fa-solid fa-circle-check text-emerald-500"></i>
+                    <span>Đã hoàn thành: <strong id="progress-count" class="text-blue-600">0</strong>/<strong id="total-count">0</strong> câu</span>
+                </div>
+
+                <button onclick="openTopicModal('center_hub')" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-sm">
+                    <i class="fa-solid fa-star text-amber-500"></i>
+                    <span>Bài tập tổng hợp</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Khu vực Sơ đồ tư duy chính -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 relative" id="mindmap-container">
+        
+        <!-- SVG Vẽ đường nối giữa Trung tâm và 4 nhánh chính (Hiển thị trên Desktop lg+) -->
+        <svg id="mindmap-connectors" class="hidden lg:block absolute inset-0 w-full h-full z-0"></svg>
+
+        <!-- Nút Trung Tâm cho Mobile/Tablet (hiện ở đầu trên màn hình nhỏ) -->
+        <div class="lg:hidden flex justify-center mb-6 relative z-10">
+            <div onclick="openTopicModal('center_hub')" id="hub-mobile" class="node-card center-hub bg-white border-2 border-slate-300 rounded-2xl p-4 shadow-lg text-center max-w-xs w-full">
+                <div class="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-gradient-to-tr from-blue-500 via-emerald-500 to-orange-500 text-white mb-2 shadow">
+                    <i class="fa-solid fa-infinity text-xl"></i>
+                </div>
+                <h2 class="text-lg font-extrabold text-slate-800 tracking-wide">HÀM SỐ LIÊN TỤC</h2>
+                <span class="click-badge mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-full">
+                    <i class="fa-solid fa-hand-pointer"></i> Nhấn làm bài tổng hợp
+                </span>
+            </div>
+        </div>
+
+        <!-- Bố cục 2 cột lớn chứa 4 nhánh đối xứng quanh trung tâm -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-x-48 lg:gap-y-10 relative z-10 items-stretch">
+
+            <!-- ================= NHÁNH 1: MÀU XANH DƯƠNG ================= -->
+            <section id="branch-1" class="flex flex-col gap-3">
+                <!-- Tiêu đề nhánh 1 -->
+                <div onclick="openTopicModal('b1_def')" class="node-card bg-gradient-to-r from-blue-600 to-sky-500 text-white rounded-2xl px-5 py-3.5 shadow-md flex items-center justify-between border border-blue-400">
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center font-bold text-base">1</span>
+                        <h2 class="font-bold text-base sm:text-lg tracking-wide">LIÊN TỤC TẠI MỘT ĐIỂM $x_0$</h2>
+                    </div>
+                    <span class="click-badge text-xs bg-white/20 px-2.5 py-1 rounded-full font-medium whitespace-nowrap">
+                        <i class="fa-solid fa-pen-to-square mr-1"></i>Luyện tập
+                    </span>
+                </div>
+
+                <!-- Thẻ con 1.1: Định nghĩa -->
+                <div onclick="openTopicModal('b1_def')" class="node-card bg-white/95 border-2 border-blue-200 hover:border-blue-500 rounded-2xl p-4 shadow-sm">
+                    <div class="flex items-start justify-between gap-2 mb-1.5">
+                        <div class="flex items-center gap-2 text-blue-700 font-bold text-sm sm:text-base">
+                            <i class="fa-solid fa-book-open text-blue-500"></i>
+                            <span>Định nghĩa</span>
+                        </div>
+                        <span class="click-badge text-[11px] font-semibold text-blue-600 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-full">
+                            <i class="fa-solid fa-hand-pointer mr-1"></i>Nhấn làm bài tập
+                        </span>
+                    </div>
+                    <div class="text-sm text-slate-700 bg-blue-50/60 rounded-xl px-3 py-2 border border-blue-100">
+                        $f(x)$ liên tục tại $x_0 \Leftrightarrow \lim\limits_{x \to x_0} f(x) = f(x_0)$
+                    </div>
+                </div>
+
+                <!-- Thẻ con 1.2: Điều kiện cần & đủ -->
+                <div onclick="openTopicModal('b1_steps')" class="node-card bg-white/95 border-2 border-blue-200 hover:border-blue-500 rounded-2xl p-4 shadow-sm">
+                    <div class="flex items-start justify-between gap-2 mb-2">
+                        <div class="flex items-center gap-2 text-blue-700 font-bold text-sm sm:text-base">
+                            <i class="fa-solid fa-list-check text-blue-500"></i>
+                            <span>Điều kiện cần &amp; đủ (3 bước)</span>
+                        </div>
+                        <span class="click-badge text-[11px] font-semibold text-blue-600 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-full">
+                            <i class="fa-solid fa-hand-pointer mr-1"></i>Nhấn làm bài tập
+                        </span>
+                    </div>
+                    <ul class="text-xs sm:text-sm text-slate-700 space-y-1.5">
+                        <li class="flex items-center gap-2">
+                            <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 font-bold text-xs flex items-center justify-center shrink-0">1</span>
+                            <span>$f(x)$ xác định tại $x_0$ (tồn tại $f(x_0)$).</span>
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 font-bold text-xs flex items-center justify-center shrink-0">2</span>
+                            <span>Tồn tại $\lim\limits_{x \to x_0} f(x) \;\left(\lim\limits_{x \to x_0^-} f(x) = \lim\limits_{x \to x_0^+} f(x)\right)$.</span>
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 font-bold text-xs flex items-center justify-center shrink-0">3</span>
+                            <span>$\lim\limits_{x \to x_0} f(x) = f(x_0)$.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Thẻ con 1.3: Gián đoạn tại x_0 -->
+                <div onclick="openTopicModal('b1_discont')" class="node-card bg-white/95 border-2 border-blue-200 hover:border-blue-500 rounded-2xl p-4 shadow-sm">
+                    <div class="flex items-start justify-between gap-2 mb-1">
+                        <div class="flex items-center gap-2 text-rose-600 font-bold text-sm sm:text-base">
+                            <i class="fa-solid fa-link-slash text-rose-500"></i>
+                            <span>Gián đoạn tại $x_0$</span>
+                        </div>
+                        <span class="click-badge text-[11px] font-semibold text-blue-600 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-full">
+                            <i class="fa-solid fa-hand-pointer mr-1"></i>Nhấn làm bài tập
+                        </span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-600">
+                        Nếu $f(x)$ <strong>không thỏa mãn ít nhất một</strong> trong 3 điều kiện trên thì $f(x)$ gián đoạn tại $x_0$.
+                    </p>
+                </div>
+            </section>
+
+            <!-- ================= NHÁNH 2: MÀU XANH LÁ ================= -->
+            <section id="branch-2" class="flex flex-col gap-3">
+                <!-- Tiêu đề nhánh 2 -->
+                <div onclick="openTopicModal('b2_interval')" class="node-card bg-gradient-to-r from-emerald-600 to-teal-500 text-white rounded-2xl px-5 py-3.5 shadow-md flex items-center justify-between border border-emerald-400">
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center font-bold text-base">2</span>
+                        <h2 class="font-bold text-base sm:text-lg tracking-wide">LIÊN TỤC TRÊN KHOẢNG, ĐOẠN</h2>
+                    </div>
+                    <span class="click-badge text-xs bg-white/20 px-2.5 py-1 rounded-full font-medium whitespace-nowrap">
+                        <i class="fa-solid fa-pen-to-square mr-1"></i>Luyện tập
+                    </span>
+                </div>
+
+                <!-- Thẻ con 2.1: Trên khoảng (a; b) -->
+                <div onclick="openTopicModal('b2_interval')" class="node-card bg-white/95 border-2 border-emerald-200 hover:border-emerald-500 rounded-2xl p-4 shadow-sm">
+                    <div class="flex items-start justify-between gap-2 mb-1">
+                        <div class="flex items-center gap-2 text-emerald-700 font-bold text-sm sm:text-base">
+                            <i class="fa-solid fa-arrows-left-right text-emerald-500"></i>
+                            <span>Trên khoảng $(a; b)$</span>
+                        </div>
+                        <span class="click-badge text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                            <i class="fa-solid fa-hand-pointer mr-1"></i>Nhấn làm bài tập
+                        </span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-700">
+                        Hàm số $y = f(x)$ liên tục trên khoảng $(a; b)$ nếu nó liên tục tại <strong>mọi điểm</strong> $x_0 \in (a; b)$.
+                    </p>
+                </div>
+
+                <!-- Thẻ con 2.2: Trên đoạn [a; b] -->
+                <div onclick="openTopicModal('b2_segment')" class="node-card bg-white/95 border-2 border-emerald-200 hover:border-emerald-500 rounded-2xl p-4 shadow-sm">
+                    <div class="flex items-start justify-between gap-2 mb-1.5">
+                        <div class="flex items-center gap-2 text-emerald-700 font-bold text-sm sm:text-base">
+                            <i class="fa-solid fa-brackets-square text-emerald-500 font-mono">[ ]</i>
+                            <span>Trên đoạn $[a; b]$</span>
+                        </div>
+                        <span class="click-badge text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                            <i class="fa-solid fa-hand-pointer mr-1"></i>Nhấn làm bài tập
+                        </span>
+                    </div>
+                    <ul class="text-xs sm:text-sm text-slate-700 space-y-1 list-disc list-inside">
+                        <li>Liên tục trên khoảng $(a; b)$</li>
+                        <li>$\lim\limits_{x \to a^+} f(x) = f(a)$ (liên tục bên phải tại $a$)</li>
+                        <li>$\lim\limits_{x \to b^-} f(x) = f(b)$ (liên tục bên trái tại $b$)</li>
+                    </ul>
+                </div>
+
+                <!-- Thẻ con 2.3: Ý nghĩa hình học kèm minh họa -->
+                <div onclick="openTopicModal('b2_geom')" class="node-card bg-white/95 border-2 border-emerald-200 hover:border-emerald-500 rounded-2xl p-4 shadow-sm">
+                    <div class="flex items-start justify-between gap-2 mb-2">
+                        <div class="flex items-center gap-2 text-emerald-700 font-bold text-sm sm:text-base">
+                            <i class="fa-solid fa-chart-line text-emerald-500"></i>
+                            <span>Ý nghĩa hình học</span>
+                        </div>
+                        <span class="click-badge text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                            <i class="fa-solid fa-hand-pointer mr-1"></i>Nhấn làm bài tập
+                        </span>
+                    </div>
+                    <div class="flex items-center justify-between gap-3">
+                        <p class="text-xs sm:text-sm text-slate-600 flex-1">
+                            Đồ thị của hàm số liên tục trên một khoảng là một <strong>đường liền nét</strong> trên khoảng đó (không bị đứt gãy).
+                        </p>
+                        <!-- Minh họa SVG nhỏ: 1 nét liền vs 1 nét đứt -->
+                        <div class="shrink-0 bg-emerald-50/70 border border-emerald-200 rounded-xl p-1.5">
+                            <svg width="110" height="52" viewBox="0 0 110 52">
+                                <!-- Trục nhỏ -->
+                                <line x1="6" y1="44" x2="104" y2="44" stroke="#94a3b8" stroke-width="1"/>
+                                <line x1="14" y1="6" x2="14" y2="48" stroke="#94a3b8" stroke-width="1"/>
+                                <!-- Đường cong liền nét -->
+                                <path d="M 18 36 Q 42 8, 62 28 T 100 12" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round"/>
+                                <circle cx="18" cy="36" r="2.5" fill="#059669"/>
+                                <circle cx="100" cy="12" r="2.5" fill="#059669"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= NHÁNH 3: MÀU TÍM ================= -->
+            <section id="branch-3" class="flex flex-col gap-3">
+                <!-- Tiêu đề nhánh 3 -->
+                <div onclick="openTopicModal('b3_elem')" class="node-card bg-gradient-to-r from-purple-600 to-violet-500 text-white rounded-2xl px-5 py-3.5 shadow-md flex items-center justify-between border border-purple-400">
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center font-bold text-base">3</span>
+                        <h2 class="font-bold text-base sm:text-lg tracking-wide">CÁC ĐỊNH LÝ CƠ BẢN</h2>
+                    </div>
+                    <span class="click-badge text-xs bg-white/20 px-2.5 py-1 rounded-full font-medium whitespace-nowrap">
+                        <i class="fa-solid fa-pen-to-square mr-1"></i>Luyện tập
+                    </span>
+                </div>
+
+                <!-- Thẻ con 3.1: Hàm số sơ cấp cơ bản -->
+                <div onclick="openTopicModal('b3_elem')" class="node-card bg-white/95 border-2 border-purple-200 hover:border-purple-500 rounded-2xl p-4 shadow-sm">
+                    <div class="flex items-start justify-between gap-2 mb-1.5">
+                        <div class="flex items-center gap-2 text-purple-700 font-bold text-sm sm:text-base">
+                            <i class="fa-solid fa-infinity text-purple-500"></i>
+                            <span>Hàm số sơ cấp cơ bản</span>
+                        </div>
+                        <span class="click-badge text-[11px] font-semibold text-purple-700 bg-purple-50 border border-purple-200 px-2 py-0.5 rounded-full">
+                            <i class="fa-solid fa-hand-pointer mr-1"></i>Nhấn làm bài tập
+                        </span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        Hàm đa thức, phân thức hữu tỉ, lượng giác, lũy thừa, mũ, lôgarit... <strong>liên tục trên từng khoảng xác định</strong> của chúng.
+                    </p>
+                </div>
+
+                <!-- Thẻ con 3.2: Phép toán trên hàm liên tục -->
+                <div onclick="openTopicModal('b3_ops')" class="node-card bg-white/95 border-2 border-purple-200 hover:border-purple-500 rounded-2xl p-4 shadow-sm">
+                    <div class="flex items-start justify-between gap-2 mb-1.5">
+                        <div class="flex items-center gap-2 text-purple-700 font-bold text-sm sm:text-base">
+                            <i class="fa-solid fa-calculator text-purple-500"></i>
+                            <span>Phép toán trên hàm liên tục</span>
+                        </div>
+                        <span class="click-badge text-[11px] font-semibold text-purple-700 bg-purple-50 border border-purple-200 px-2 py-0.5 rounded-full">
+                            <i class="fa-solid fa-hand-pointer mr-1"></i>Nhấn làm bài tập
+                        </span>
+                    </div>
+                    <div class="text-xs sm:text-sm text-slate-700 space-y-1 bg-purple-50/60 rounded-xl p-2.5 border border-purple-100">
+                        <p>Nếu $f(x)$ và $g(x)$ liên tục tại $x_0$ thì:</p>
+                        <p>$\Rightarrow f + g,\; f - g,\; f \cdot g$ liên tục tại $x_0$.</p>
+                        <p>$\Rightarrow \dfrac{f}{g}$ liên tục tại $x_0$ (nếu $g(x_0) \ne 0$).</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= NHÁNH 4: MÀU CAM ================= -->
+            <section id="branch-4" class="flex flex-col gap-3">
+                <!-- Tiêu đề nhánh 4 -->
+                <div onclick="openTopicModal('b4_ivt')" class="node-card bg-gradient-to-r from-orange-500 to-amber-500 text-white rounded-2xl px-5 py-3.5 shadow-md flex items-center justify-between border border-orange-400">
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center font-bold text-base">4</span>
+                        <h2 class="font-bold text-base sm:text-lg tracking-wide">ĐỊNH LÝ GIÁ TRỊ TRUNG GIAN</h2>
+                    </div>
+                    <span class="click-badge text-xs bg-white/20 px-2.5 py-1 rounded-full font-medium whitespace-nowrap">
+                        <i class="fa-solid fa-pen-to-square mr-1"></i>Luyện tập
+                    </span>
+                </div>
+
+                <!-- Thẻ con 4.1: Định lý về nghiệm của phương trình -->
+                <div onclick="openTopicModal('b4_ivt')" class="node-card bg-white/95 border-2 border-orange-200 hover:border-orange-500 rounded-2xl p-4 shadow-sm">
+                    <div class="flex items-start justify-between gap-2 mb-1.5">
+                        <div class="flex items-center gap-2 text-orange-700 font-bold text-sm sm:text-base">
+                            <i class="fa-solid fa-wave-square text-orange-500"></i>
+                            <span>Định lý về nghiệm của phương trình</span>
+                        </div>
+                        <span class="click-badge text-[11px] font-semibold text-orange-700 bg-orange-50 border border-orange-200 px-2 py-0.5 rounded-full">
+                            <i class="fa-solid fa-hand-pointer mr-1"></i>Nhấn làm bài tập
+                        </span>
+                    </div>
+                    <div class="text-xs sm:text-sm text-slate-700 bg-orange-50/70 rounded-xl p-2.5 border border-orange-100">
+                        Nếu $f(x)$ liên tục trên $[a; b]$ và $f(a) \cdot f(b) < 0$
+                        <div class="mt-1 font-medium text-orange-900">
+                            $\Rightarrow \exists\, c \in (a; b)$ sao cho $f(c) = 0$.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Thẻ con 4.2: Ứng dụng & Minh họa đồ thị -->
+                <div onclick="openTopicModal('b4_app')" class="node-card bg-white/95 border-2 border-orange-200 hover:border-orange-500 rounded-2xl p-4 shadow-sm">
+                    <div class="flex items-start justify-between gap-2 mb-2">
+                        <div class="flex items-center gap-2 text-orange-700 font-bold text-sm sm:text-base">
+                            <i class="fa-solid fa-bullseye text-orange-500"></i>
+                            <span>Ứng dụng &amp; Minh họa đồ thị</span>
+                        </div>
+                        <span class="click-badge text-[11px] font-semibold text-orange-700 bg-orange-50 border border-orange-200 px-2 py-0.5 rounded-full">
+                            <i class="fa-solid fa-hand-pointer mr-1"></i>Nhấn làm bài tập
+                        </span>
+                    </div>
+                    <div class="flex flex-col sm:flex-row items-center gap-3">
+                        <p class="text-xs sm:text-sm text-slate-600 flex-1">
+                            Chứng minh phương trình $f(x) = 0$ có ít nhất một nghiệm trên khoảng $(a; b)$ (đồ thị cắt trục hoành tại điểm $c$).
+                        </p>
+                        <!-- Hình vẽ SVG minh họa đường cong cắt trục hoành giữa a và b -->
+                        <div class="shrink-0 bg-orange-50/80 border border-orange-200 rounded-xl p-2">
+                            <svg width="145" height="68" viewBox="0 0 145 68">
+                                <!-- Trục Ox, Oy -->
+                                <line x1="10" y1="36" x2="138" y2="36" stroke="#64748b" stroke-width="1.2"/>
+                                <polygon points="138,36 133,33.5 133,38.5" fill="#64748b"/>
+                                <text x="132" y="47" font-size="9" fill="#475569" font-style="italic">x</text>
+                                
+                                <!-- Gióng nét đứt từ a và b -->
+                                <line x1="30" y1="36" x2="30" y2="54" stroke="#94a3b8" stroke-dasharray="2,2" stroke-width="1"/>
+                                <line x1="112" y1="36" x2="112" y2="14" stroke="#94a3b8" stroke-dasharray="2,2" stroke-width="1"/>
+                                
+                                <!-- Đường cong f(x) đi từ dưới Ox lên trên Ox -->
+                                <path d="M 22 58 C 48 56, 62 36, 74 36 C 88 36, 98 14, 122 10" fill="none" stroke="#ea580c" stroke-width="2.4" stroke-linecap="round"/>
+                                
+                                <!-- Các điểm a, c, b -->
+                                <circle cx="30" cy="54" r="2.8" fill="#ea580c"/>
+                                <text x="27" y="31" font-size="9.5" fill="#334155" font-weight="bold">a</text>
+                                
+                                <circle cx="74" cy="36" r="3.5" fill="#dc2626"/>
+                                <text x="71" y="29" font-size="10" fill="#dc2626" font-weight="bold">c</text>
+                                
+                                <circle cx="112" cy="14" r="2.8" fill="#ea580c"/>
+                                <text x="109" y="47" font-size="9.5" fill="#334155" font-weight="bold">b</text>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Nút Trung Tâm cho Desktop (Nằm chính giữa màn hình đè lên giao điểm các đường nối) -->
+        <div class="hidden lg:flex items-center justify-center absolute inset-0 pointer-events-none z-20">
+            <div onclick="openTopicModal('center_hub')" id="hub-desktop" class="pointer-events-auto node-card center-hub bg-white rounded-3xl p-5 shadow-xl border-2 border-slate-200 text-center w-52 relative overflow-hidden">
+                <!-- Viền 4 màu tượng trưng 4 nhánh -->
+                <div class="absolute top-0 left-0 w-1/2 h-1.5 bg-blue-500"></div>
+                <div class="absolute top-0 right-0 w-1/2 h-1.5 bg-emerald-500"></div>
+                <div class="absolute bottom-0 left-0 w-1/2 h-1.5 bg-purple-500"></div>
+                <div class="absolute bottom-0 right-0 w-1/2 h-1.5 bg-orange-500"></div>
+
+                <div class="w-12 h-12 mx-auto rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-700 mb-2.5 shadow-inner">
+                    <div class="grid grid-cols-2 gap-1 text-xs font-bold">
+                        <span class="text-blue-600">+</span>
+                        <span class="text-emerald-600">−</span>
+                        <span class="text-purple-600">×</span>
+                        <span class="text-orange-600">÷</span>
+                    </div>
+                </div>
+                <h2 class="text-lg font-extrabold text-slate-800 leading-snug tracking-tight">
+                    HÀM SỐ<br>LIÊN TỤC
+                </h2>
+                <div class="mt-2.5 inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 bg-indigo-50 border border-indigo-100 px-2.5 py-1 rounded-full">
+                    <i class="fa-solid fa-sparkles"></i> Tổng ôn tập
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer ngắn gọn -->
+    <footer class="bg-white/80 border-t border-slate-200 py-3 px-4 text-center text-xs text-slate-500">
+        Tóm tắt kiến thức cốt lõi • <strong>Toán 11 THPT</strong> • Nhấn vào bất kỳ khối kiến thức nào để mở bài tập tương tác
+    </footer>
+
+    <!-- ================= MODAL BÀI TẬP TƯƠNG TÁC ================= -->
+    <div id="exercise-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-slate-900/60 backdrop-blur-sm transition-opacity">
+        <div class="bg-white w-full max-w-3xl rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh] animate-[fadeIn_0.2s_ease-out]">
+            
+            <!-- Header Modal (Đổi màu động theo nhánh) -->
+            <div id="modal-header" class="px-5 sm:px-6 py-4 text-white flex items-center justify-between gap-3 bg-blue-600">
+                <div>
+                    <div id="modal-branch-badge" class="text-[11px] uppercase tracking-wider font-bold bg-white/20 inline-block px-2.5 py-0.5 rounded-full mb-1">
+                        Nhánh 1 • Liên tục tại một điểm
+                    </div>
+                    <h3 id="modal-title" class="text-base sm:text-lg font-extrabold leading-snug">
+                        Bài tập: Định nghĩa hàm số liên tục tại điểm
+                    </h3>
+                </div>
+                <button onclick="closeModal()" class="w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white transition shrink-0" title="Đóng">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Thanh chuyển đổi giữa các câu hỏi trong cùng mục -->
+            <div class="bg-slate-50 border-b border-slate-200 px-5 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5" id="question-tabs">
+                    <!-- Render động các nút Câu 1, Câu 2, Câu 3 -->
+                </div>
+                <span id="question-type-badge" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-200/70 text-slate-700">
+                    Trắc nghiệm
+                </span>
+            </div>
+
+            <!-- Nội dung câu hỏi & tương tác (Cuộn mượt) -->
+            <div class="p-5 sm:p-6 overflow-y-auto custom-scroll space-y-5 flex-grow" id="modal-body">
+                <!-- Đề bài -->
+                <div class="bg-slate-50/90 border border-slate-200/90 rounded-2xl p-4 sm:p-5">
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Đề bài</div>
+                    <div id="question-text" class="text-sm sm:text-base text-slate-800 leading-relaxed font-medium"></div>
+                </div>
+
+                <!-- Vùng trả lời: Trắc nghiệm HOẶC Điền đáp án / Tìm tham số m -->
+                <div id="answer-area" class="space-y-2.5"></div>
+
+                <!-- Phản hồi đúng/sai -->
+                <div id="feedback-box" class="hidden rounded-2xl p-4 border text-sm font-medium"></div>
+
+                <!-- Lời giải chi tiết từng bước -->
+                <div id="solution-box" class="hidden bg-amber-50/80 border border-amber-200 rounded-2xl p-4 sm:p-5 space-y-2">
+                    <div class="flex items-center gap-2 text-amber-800 font-bold text-sm">
+                        <i class="fa-solid fa-lightbulb text-amber-500"></i>
+                        <span>Lời giải chi tiết từng bước</span>
+                    </div>
+                    <div id="solution-text" class="text-xs sm:text-sm text-slate-700 leading-relaxed space-y-2"></div>
+                </div>
+            </div>
+
+            <!-- Footer Modal: Nút kiểm tra, xem lời giải, câu tiếp theo -->
+            <div class="bg-slate-50 border-t border-slate-200 px-5 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+                <button onclick="toggleSolution()" id="btn-show-solution" class="px-4 py-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs sm:text-sm font-semibold transition flex items-center gap-2">
+                    <i class="fa-regular fa-eye"></i>
+                    <span>Xem lời giải</span>
+                </button>
+
+                <div class="flex items-center gap-2 ml-auto">
+                    <button onclick="checkAnswer()" id="btn-check" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-check"></i>
+                        <span>Kiểm tra đáp án</span>
+                    </button>
+                    <button onclick="nextQuestion()" id="btn-next" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+                        <span>Câu tiếp</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= DỮ LIỆU & LOGIC JAVASCRIPT ================= -->
+    <script>
+        /**
+         * Ngân hàng bài tập Toán 11 THPT phân theo từng nhánh kiến thức của sơ đồ tư duy.
+         * Hỗ trợ 2 dạng:
+         *  - 'mcq': Trắc nghiệm 4 lựa chọn
+         *  - 'input': Tự luận ngắn / Điền giá trị số hoặc phân số (ví dụ: tìm tham số m)
+         */
+        const curriculumData = {
+            center_hub: {
+                branchName: "Tổng hợp kiến thức • Hàm số liên tục",
+                title: "Bài tập tổng hợp toàn chương",
+                headerBg: "bg-gradient-to-r from-slate-800 via-indigo-800 to-blue-800",
+                questions: [
+                    {
+                        type: "mcq",
+                        prompt: "Cho hàm số $f(x) = \\begin{cases} \\dfrac{x^2 - 4}{x - 2} & \\text{khi } x \\ne 2 \\\\ m + 1 & \\text{khi } x = 2 \\end{cases}$. Tìm giá trị của tham số $m$ để hàm số liên tục tại $x_0 = 2$.",
+                        options: [
+                            "$m = 3$",
+                            "$m = 4$",
+                            "$m = 2$",
+                            "$m = 5$"
+                        ],
+                        correctIndex: 0,
+                        solution: `
+                            <p><strong>Bước 1:</strong> Tính giá trị hàm số tại $x_0 = 2$: $f(2) = m + 1$.</p>
+                            <p><strong>Bước 2:</strong> Tính giới hạn khi $x \\to 2$:<br>
+                            $\\lim\\limits_{x \\to 2} f(x) = \\lim\\limits_{x \\to 2} \\dfrac{x^2 - 4}{x - 2} = \\lim\\limits_{x \\to 2} \\dfrac{(x - 2)(x + 2)}{x - 2} = \\lim\\limits_{x \\to 2} (x + 2) = 4$.</p>
+                            <p><strong>Bước 3:</strong> Để hàm số liên tục tại $x_0 = 2$ thì $\\lim\\limits_{x \\to 2} f(x) = f(2) \\Leftrightarrow m + 1 = 4 \\Leftrightarrow m = 3$.</p>
+                        `
+                    },
+                    {
+                        type: "mcq",
+                        prompt: "Khẳng định nào sau đây là <strong>sai</strong>?",
+                        options: [
+                            "Hàm số $y = \\sin x + \\cos x$ liên tục trên $\\mathbb{R}$.",
+                            "Hàm số $y = \\dfrac{x + 1}{x - 1}$ liên tục trên khoảng $(1; +\\infty)$.",
+                            "Hàm số $y = \\tan x$ liên tục trên $\\mathbb{R}$.",
+                            "Nếu $f(x)$ liên tục trên $[a; b]$ và $f(a)\\cdot f(b) < 0$ thì phương trình $f(x) = 0$ có ít nhất một nghiệm thuộc $(a; b)$."
+                        ],
+                        correctIndex: 2,
+                        solution: `
+                            <p>• Hàm số $y = \\tan x = \\dfrac{\\sin x}{\\cos x}$ có tập xác định là $D = \\mathbb{R} \\setminus \\left\\{\\dfrac{\\pi}{2} + k\\pi \\mid k \\in \\mathbb{Z}\\right\\}$.</p>
+                            <p>• Do đó hàm số chỉ liên tục trên từng khoảng xác định chứ <strong>không</strong> liên tục trên toàn bộ $\\mathbb{R}$.</p>
+                        `
+                    },
+                    {
+                        type: "input",
+                        prompt: "Cho phương trình $x^3 - 3x + 1 = 0$. Đặt $f(x) = x^3 - 3x + 1$. Tính giá trị biểu thức $P = f(0) \\cdot f(1)$ để kiểm tra điều kiện áp dụng Định lý giá trị trung gian trên đoạn $[0; 1]$. (Nhập một số nguyên)",
+                        placeholder: "Ví dụ: -2",
+                        acceptedAnswers: ["-1"],
+                        solution: `
+                            <p><strong>Bước 1:</strong> Tính $f(0) = 0^3 - 3(0) + 1 = 1$.</p>
+                            <p><strong>Bước 2:</strong> Tính $f(1) = 1^3 - 3(1) + 1 = -1$.</p>
+                            <p><strong>Bước 3:</strong> Suy ra $P = f(0) \\cdot f(1) = 1 \\cdot (-1) = -1 < 0$. Vì $f(x)$ là hàm đa thức nên liên tục trên $[0; 1]$, do đó phương trình có ít nhất một nghiệm thuộc $(0; 1)$.</p>
+                        `
+                    }
+                ]
+            },
+
+            b1_def: {
+                branchName: "Nhánh 1 • Liên tục tại một điểm",
+                title: "Định nghĩa hàm số liên tục tại x₀",
+                headerBg: "bg-gradient-to-r from-blue-600 to-sky-500",
+                questions: [
+                    {
+                        type: "mcq",
+                        prompt: "Cho hàm số $y = f(x)$ xác định trên khoảng $(a; b)$ chứa điểm $x_0$. Hàm số $f(x)$ được gọi là liên tục tại $x_0$ nếu:",
+                        options: [
+                            "$\\lim\\limits_{x \\to x_0} f(x) = f(x_0)$",
+                            "$\\lim\\limits_{x \\to x_0} f(x) = x_0$",
+                            "$\\lim\\limits_{x \\to x_0^+} f(x) = \\lim\\limits_{x \\to x_0^-} f(x)$",
+                            "$f(x_0) = 0$"
+                        ],
+                        correctIndex: 0,
+                        solution: `
+                            <p>Theo định nghĩa SGK Toán 11: Cho hàm số $y = f(x)$ xác định trên khoảng $K$ và $x_0 \\in K$. Hàm số $y = f(x)$ được gọi là liên tục tại $x_0$ nếu $\\lim\\limits_{x \\to x_0} f(x) = f(x_0)$.</p>
+                        `
+                    },
+                    {
+                        type: "mcq",
+                        prompt: "Xét tính liên tục của hàm số $f(x) = \\begin{cases} \\dfrac{x^2 - 1}{x - 1} & \\text{khi } x \\ne 1 \\\\ 2 & \\text{khi } x = 1 \\end{cases}$ tại điểm $x_0 = 1$.",
+                        options: [
+                            "Hàm số liên tục tại $x_0 = 1$ vì $\\lim\\limits_{x \\to 1} f(x) = f(1) = 2$.",
+                            "Hàm số gián đoạn tại $x_0 = 1$ vì không xác định tại $x = 1$.",
+                            "Hàm số gián đoạn tại $x_0 = 1$ vì $\\lim\\limits_{x \\to 1} f(x) = 1 \\ne f(1)$.",
+                            "Hàm số không có giới hạn khi $x \\to 1$."
+                        ],
+                        correctIndex: 0,
+                        solution: `
+                            <p><strong>Bước 1:</strong> Tại $x_0 = 1$, ta có $f(1) = 2$.</p>
+                            <p><strong>Bước 2:</strong> $\\lim\\limits_{x \\to 1} f(x) = \\lim\\limits_{x \\to 1} \\dfrac{(x - 1)(x + 1)}{x - 1} = \\lim\\limits_{x \\to 1} (x + 1) = 2$.</p>
+                            <p><strong>Bước 3:</strong> Vì $\\lim\\limits_{x \\to 1} f(x) = f(1) = 2$ nên hàm số liên tục tại $x_0 = 1$.</p>
+                        `
+                    },
+                    {
+                        type: "input",
+                        prompt: "Cho hàm số $f(x) = \\begin{cases} \\dfrac{\\sqrt{x + 3} - 2}{x - 1} & \\text{khi } x \\ne 1 \\\\ a & \\text{khi } x = 1 \\end{cases}$. Tìm giá trị của $a$ để hàm số liên tục tại $x_0 = 1$. (Nhập dưới dạng phân số tối giản <code>p/q</code> hoặc số thập phân)",
+                        placeholder: "Ví dụ: 1/4 hoặc 0.25",
+                        acceptedAnswers: ["1/4", "0.25", "0,25"],
+                        solution: `
+                            <p><strong>Bước 1:</strong> Ta có $f(1) = a$.</p>
+                            <p><strong>Bước 2:</strong> Nhân liên hợp tử thức để tính giới hạn:<br>
+                            $\\lim\\limits_{x \\to 1} f(x) = \\lim\\limits_{x \\to 1} \\dfrac{x + 3 - 4}{(x - 1)(\\sqrt{x + 3} + 2)} = \\lim\\limits_{x \\to 1} \\dfrac{1}{\\sqrt{x + 3} + 2} = \\dfrac{1}{2 + 2} = \\dfrac{1}{4}$.</p>
+                            <p><strong>Bước 3:</strong> Hàm số liên tục tại $x_0 = 1 \\Leftrightarrow a = \\dfrac{1}{4}$.</p>
+                        `
+                    }
+                ]
+            },
+
+            b1_steps: {
+                branchName: "Nhánh 1 • Liên tục tại một điểm",
+                title: "Điều kiện cần & đủ (3 bước kiểm tra)",
+                headerBg: "bg-gradient-to-r from-blue-600 to-sky-500",
+                questions: [
+                    {
+                        type: "mcq",
+                        prompt: "Cho hàm số $f(x) = \\begin{cases} 2x + 1 & \\text{khi } x \\ge 1 \\\\ x^2 + 2 & \\text{khi } x < 1 \\end{cases}$. Khẳng định nào sau đây đúng tại $x_0 = 1$?",
+                        options: [
+                            "Hàm số liên tục tại $x_0 = 1$ vì $\\lim\\limits_{x \\to 1^+} f(x) = \\lim\\limits_{x \\to 1^-} f(x) = f(1) = 3$.",
+                            "Hàm số gián đoạn tại $x_0 = 1$ vì $\\lim\\limits_{x \\to 1^+} f(x) \\ne \\lim\\limits_{x \\to 1^-} f(x)$.",
+                            "Hàm số không xác định tại $x_0 = 1$.",
+                            "Hàm số liên tục tại $x_0 = 1$ vì $f(1) = 2$."
+                        ],
+                        correctIndex: 0,
+                        solution: `
+                            <p><strong>Bước 1:</strong> $f(1) = 2(1) + 1 = 3$.</p>
+                            <p><strong>Bước 2:</strong> Tính giới hạn một bên:<br>
+                            • $\\lim\\limits_{x \\to 1^+} f(x) = \\lim\\limits_{x \\to 1^+} (2x + 1) = 3$.<br>
+                            • $\\lim\\limits_{x \\to 1^-} f(x) = \\lim\\limits_{x \\to 1^-} (x^2 + 2) = 1^2 + 2 = 3$.<br>
+                            Suy ra $\\lim\\limits_{x \\to 1} f(x) = 3$.</p>
+                            <p><strong>Bước 3:</strong> $\\lim\\limits_{x \\to 1} f(x) = f(1) = 3 \\Rightarrow$ Hàm số liên tục tại $x_0 = 1$.</p>
+                        `
+                    },
+                    {
+                        type: "input",
+                        prompt: "Tìm tham số $m$ để hàm số $f(x) = \\begin{cases} 3x - 2 & \\text{khi } x > 2 \\\\ mx + 2 & \\text{khi } x \\le 2 \\end{cases}$ liên tục tại $x_0 = 2$. (Nhập một số nguyên)",
+                        placeholder: "Nhập giá trị m...",
+                        acceptedAnswers: ["1"],
+                        solution: `
+                            <p><strong>Bước 1:</strong> $f(2) = 2m + 2$.</p>
+                            <p><strong>Bước 2:</strong> Tính giới hạn trái và giới hạn phải tại $x_0 = 2$:<br>
+                            • $\\lim\\limits_{x \\to 2^+} f(x) = \\lim\\limits_{x \\to 2^+} (3x - 2) = 3(2) - 2 = 4$.<br>
+                            • $\\lim\\limits_{x \\to 2^-} f(x) = \\lim\\limits_{x \\to 2^-} (mx + 2) = 2m + 2$.</p>
+                            <p><strong>Bước 3:</strong> Để hàm số liên tục tại $x_0 = 2$:<br>
+                            $2m + 2 = 4 \\Leftrightarrow 2m = 2 \\Leftrightarrow m = 1$.</p>
+                        `
+                    },
+                    {
+                        type: "mcq",
+                        prompt: "Trong quy trình 3 bước xét tính liên tục của hàm số $y = f(x)$ tại $x_0$, nếu Bước 2 ta tính được $\\lim\\limits_{x \\to x_0^-} f(x) = 4$ và $\\lim\\limits_{x \\to x_0^+} f(x) = 5$ thì kết luận nào sau đây đúng?",
+                        options: [
+                            "Không tồn tại $\\lim\\limits_{x \\to x_0} f(x)$, suy ra hàm số gián đoạn tại $x_0$.",
+                            "Lấy trung bình cộng giới hạn bằng $4,5$.",
+                            "Hàm số vẫn liên tục nếu $f(x_0) = 4$.",
+                            "Hàm số liên tục tại $x_0$."
+                        ],
+                        correctIndex: 0,
+                        solution: `
+                            <p>Giới hạn $\\lim\\limits_{x \\to x_0} f(x)$ chỉ tồn tại khi và chỉ khi $\\lim\\limits_{x \\to x_0^-} f(x) = \\lim\\limits_{x \\to x_0^+} f(x)$. Vì $4 \\ne 5$ nên không tồn tại $\\lim\\limits_{x \\to x_0} f(x)$, do đó hàm số bị gián đoạn (có bước nhảy) tại $x_0$.</p>
+                        `
+                    }
+                ]
+            },
+
+            b1_discont: {
+                branchName: "Nhánh 1 • Liên tục tại một điểm",
+                title: "Điểm gián đoạn của hàm số",
+                headerBg: "bg-gradient-to-r from-blue-600 to-rose-500",
+                questions: [
+                    {
+                        type: "mcq",
+                        prompt: "Hàm số $y = \\dfrac{2x + 3}{x^2 - 5x + 6}$ gián đoạn tại các điểm nào sau đây?",
+                        options: [
+                            "$x = 2$ và $x = 3$",
+                            "$x = -2$ và $x = -3$",
+                            "$x = -\\dfrac{3}{2}$",
+                            "Chỉ tại $x = 2$"
+                        ],
+                        correctIndex: 0,
+                        solution: `
+                            <p>• Hàm phân thức hữu tỉ không xác định tại các nghiệm của mẫu thức: $x^2 - 5x + 6 = 0 \\Leftrightarrow \\left[\\begin{array}{l} x = 2 \\\\ x = 3 \\end{array}\\right.$.</p>
+                            <p>• Vì không tồn tại $f(2)$ và $f(3)$ nên hàm số gián đoạn tại $x = 2$ và $x = 3$.</p>
+                        `
+                    },
+                    {
+                        type: "mcq",
+                        prompt: "Cho hàm số $f(x) = \\begin{cases} x + 1 & \\text{khi } x \\ne 0 \\\\ 5 & \\text{khi } x = 0 \\end{cases}$. Vì sao hàm số này gián đoạn tại $x_0 = 0$?",
+                        options: [
+                            "Vì tồn tại $\\lim\\limits_{x \\to 0} f(x) = 1$ và $f(0) = 5$ nhưng $\\lim\\limits_{x \\to 0} f(x) \\ne f(0)$.",
+                            "Vì hàm số không xác định tại $x_0 = 0$.",
+                            "Vì không tồn tại $\\lim\\limits_{x \\to 0} f(x)$.",
+                            "Vì $\\lim\\limits_{x \\to 0^+} f(x) \\ne \\lim\\limits_{x \\to 0^-} f(x)$."
+                        ],
+                        correctIndex: 0,
+                        solution: `
+                            <p>• Ta có $f(0) = 5$ (điều kiện 1 thỏa mãn).</p>
+                            <p>• $\\lim\\limits_{x \\to 0} f(x) = \\lim\\limits_{x \\to 0} (x + 1) = 1$ (điều kiện 2 thỏa mãn).</p>
+                            <p>• Tuy nhiên $1 \\ne 5$, tức là $\\lim\\limits_{x \\to 0} f(x) \\ne f(0)$ (vi phạm điều kiện 3) nên hàm số gián đoạn tại $x_0 = 0$.</p>
+                        `
+                    },
+                    {
+                        type: "input",
+                        prompt: "Hàm số $y = \\dfrac{x - 1}{x^2 - 9}$ có bao nhiêu điểm gián đoạn trên $\\mathbb{R}$? (Nhập một số nguyên)",
+                        placeholder: "Ví dụ: 2",
+                        acceptedAnswers: ["2"],
+                        solution: `
+                            <p>Mẫu thức $x^2 - 9 = 0 \\Leftrightarrow x = 3$ hoặc $x = -3$. Do đó hàm số có đúng <strong>2</strong> điểm gián đoạn trên $\\mathbb{R}$ là $x = -3$ và $x = 3$.</p>
+                        `
+                    }
+                ]
+            },
+
+            b2_interval: {
+                branchName: "Nhánh 2 • Liên tục trên khoảng, đoạn",
+                title: "Hàm số liên tục trên khoảng (a; b)",
+                headerBg: "bg-gradient-to-r from-emerald-600 to-teal-500",
+                questions: [
+                    {
+                        type: "mcq",
+                        prompt: "Hàm số $y = \\dfrac{x^2 + 1}{x - 3}$ liên tục trên khoảng nào dưới đây?",
+                        options: [
+                            "$(-\\infty; 3)$",
+                            "$(2; 4)$",
+                            "$(0; +\\infty)$",
+                            "$\\mathbb{R}$"
+                        ],
+                        correctIndex: 0,
+                        solution: `
+                            <p>• Tập xác định của hàm số là $D = \\mathbb{R} \\setminus \\{3\\} = (-\\infty; 3) \\cup (3; +\\infty)$.</p>
+                            <p>• Hàm phân thức hữu tỉ liên tục trên từng khoảng xác định của nó nên hàm số liên tục trên $(-\\infty; 3)$ và $(3; +\\infty)$.</p>
+                            <p>• Các khoảng $(2; 4)$, $(0; +\\infty)$ và $\\mathbb{R}$ đều chứa điểm $x = 3$ nên hàm số gián đoạn tại điểm này.</p>
+                        `
+                    },
+                    {
+                        type: "mcq",
+                        prompt: "Tìm tất cả các giá trị thực của tham số $m$ để hàm số $f(x) = \\begin{cases} \\dfrac{x^2 - x - 2}{x - 2} & \\text{khi } x \\ne 2 \\\\ m & \\text{khi } x = 2 \\end{cases}$ liên tục trên $\\mathbb{R}$.",
+                        options: [
+                            "$m = 3$",
+                            "$m = 2$",
+                            "$m = 1$",
+                            "$m = 0$"
+                        ],
+                        correctIndex: 0,
+                        solution: `
+                            <p>• Với mọi $x \\ne 2$, $f(x) = \\dfrac{x^2 - x - 2}{x - 2}$ là hàm phân thức xác định nên luôn liên tục trên $(-\\infty; 2)$ và $(2; +\\infty)$.</p>
+                            <p>• Vậy hàm số liên tục trên $\\mathbb{R}$ khi và chỉ khi nó liên tục tại $x_0 = 2$:<br>
+                            $\\lim\\limits_{x \\to 2} \\dfrac{(x - 2)(x + 1)}{x - 2} = f(2) \\Leftrightarrow \\lim\\limits_{x \\to 2} (x + 1) = m \\Leftrightarrow m = 3$.</p>
+                        `
+                    }
+                ]
+            },
+
+            b2_segment: {
+                branchName: "Nhánh 2 • Liên tục trên khoảng, đoạn",
+                title: "Hàm số liên tục trên đoạn [a; b]",
+                headerBg: "bg-gradient-to-r from-emerald-600 to-teal-500",
+                questions: [
+                    {
+                        type: "mcq",
+                        prompt: "Cho hàm số $f(x) = \\sqrt{4 - x^2}$. Khẳng định nào sau đây là đúng?",
+                        options: [
+                            "Hàm số liên tục trên đoạn $[-2; 2]$.",
+                            "Hàm số chỉ liên tục trên khoảng $(-2; 2)$, không liên tục tại $x = -2$ và $x = 2$.",
+                            "Hàm số liên tục trên $\\mathbb{R}$.",
+                            "Hàm số gián đoạn tại $x = 0$."
+                        ],
+                        correctIndex: 0,
+                        solution: `
+                            <p>• Tập xác định của hàm số là $D = [-2; 2]$.</p>
+                            <p>• Với mọi $x_0 \\in (-2; 2)$, $\\lim\\limits_{x \\to x_0} \\sqrt{4 - x^2} = \\sqrt{4 - x_0^2} = f(x_0)$.</p>
+                            <p>• Tại hai đầu mút: $\\lim\\limits_{x \\to -2^+} \\sqrt{4 - x^2} = 0 = f(-2)$ và $\\lim\\limits_{x \\to 2^-} \\sqrt{4 - x^2} = 0 = f(2)$.</p>
+                            <p>• Vậy hàm số liên tục trên đoạn $[-2; 2]$.</p>
+                        `
+                    },
+                    {
+                        type: "mcq",
+                        prompt: "Để hàm số $y = f(x)$ liên tục trên đoạn $[a; b]$ thì ngoài điều kiện liên tục trên khoảng $(a; b)$, cần bổ sung hai điều kiện nào ở hai đầu mút?",
+                        options: [
+                            "$\\lim\\limits_{x \\to a^+} f(x) = f(a)$ và $\\lim\\limits_{x \\to b^-} f(x) = f(b)$",
+                            "$\\lim\\limits_{x \\to a^-} f(x) = f(a)$ và $\\lim\\limits_{x \\to b^+} f(x) = f(b)$",
+                            "$f(a) = f(b) = 0$",
+                            "$\\lim\\limits_{x \\to a} f(x) = \\lim\\limits_{x \\to b} f(x)$"
+                        ],
+                        correctIndex: 0,
+                        solution: `
+                            <p>Trên đoạn $[a; b]$, hàm số chỉ xét ở phía bên phải của $a$ (tức $x \\to a^+$) và phía bên trái của $b$ (tức $x \\to b^-$). Do đó điều kiện ở hai đầu mút là $\\lim\\limits_{x \\to a^+} f(x) = f(a)$ và $\\lim\\limits_{x \\to b^-} f(x) = f(b)$.</p>
+                        `
+                    }
+                ]
+            },
+
+            b2_geom: {
+                branchName: "Nhánh 2 • Liên tục trên khoảng, đoạn",
+                title: "Ý nghĩa hình học của tính liên tục",
+                headerBg: "bg-gradient-to-r from-emerald-600 to-teal-500",
+                questions: [
+                    {
+                        type: "mcq",
+                        prompt: "Về mặt hình học, đồ thị của một hàm số liên tục trên khoảng $(a; b)$ có đặc điểm gì?",
+                        options: [
+                            "Là một đường liền nét trên khoảng đó, có thể vẽ từ trái sang phải mà không cần nhấc bút.",
+                            "Luôn là một đường thẳng đi qua gốc tọa độ.",
+                            "Luôn nằm hoàn toàn phía trên trục hoành $Ox$.",
+                            "Có ít nhất một điểm đứt gãy trên khoảng $(a; b)$."
+                        ],
+                        correctIndex: 0,
+                        solution: `
+                            <p>Ý nghĩa hình học trực quan nhất của hàm số liên tục trên một khoảng là đồ thị của nó là một <strong>đường liền nét</strong> trên khoảng đó, không có lỗ thủng hay bước nhảy đứt quãng.</p>
+                        `
+                    },
+                    {
+                        type: "mcq",
+                        prompt: "Trong thực tế, biểu đồ nào sau đây mô tả một hàm số <strong>có điểm gián đoạn</strong> (bị đứt gãy)?",
+                        options: [
+                            "Bảng giá cước taxi theo bậc thang quãng đường (ví dụ: mở cửa 1 km đầu 15.000đ, vừa qua 1 km nhảy thêm bậc giá mới).",
+                            "Nhiệt độ ngoài trời biến thiên liên tục từ sáng đến trưa.",
+                            "Quãng đường đi được của một ô tô chuyển động đều theo thời gian $t$.",
+                            "Chiều cao của một cây xanh phát triển theo thời gian."
+                        ],
+                        correctIndex: 0,
+                        solution: `
+                            <p>Các hàm bậc thang (như cước taxi, giá điện sinh hoạt bậc thang, phí gửi xe theo giờ) xuất hiện các bước nhảy đột ngột tại các mốc chuyển bậc, tương ứng với các điểm gián đoạn trên đồ thị.</p>
+                        `
+                    }
+                ]
+            },
+
+            b3_elem: {
+                branchName: "Nhánh 3 • Các định lý cơ bản",
+                title: "Tính liên tục của hàm số sơ cấp cơ bản",
+                headerBg: "bg-gradient-to-r from-purple-600 to-violet-500",
+                questions: [
+                    {
+                        type: "mcq",
+                        prompt: "Hàm số nào sau đây liên tục trên toàn bộ tập số thực $\\mathbb{R}$?",
+                        options: [
+                            "$y = x^4 - 3x^2 + 5$",
+                            "$y = \\dfrac{2x - 1}{x + 1}$",
+                            "$y = \\cot x$",
+                            "$y = \\sqrt{x - 1}$"
+                        ],
+                        correctIndex: 0,
+                        solution: `
+                            <p>• Hàm số $y = x^4 - 3x^2 + 5$ là hàm đa thức nên có tập xác định là $\\mathbb{R}$ và liên tục trên $\\mathbb{R}$.</p>
+                            <p>• Hàm $y = \\dfrac{2x-1}{x+1}$ gián đoạn tại $x = -1$; $y = \\cot x$ gián đoạn tại $x = k\\pi$; $y = \\sqrt{x-1}$ chỉ xác định trên $[1; +\\infty)$.</p>
+                        `
+                    },
+                    {
+                        type: "mcq",
+                        prompt: "Hàm số $y = \\dfrac{\\cos x}{x^2 + 1}$ liên tục trên khoảng nào sau đây?",
+                        options: [
+                            "$(-\\infty; +\\infty)$",
+                            "Chỉ trên $(0; +\\infty)$",
+                            "Chỉ trên $(-1; 1)$",
+                            "Gián đoạn tại $x = 0$"
+                        ],
+                        correctIndex: 0,
+                        solution: `
+                            <p>Vì $x^2 + 1 \\ge 1 > 0$ với mọi $x \\in \\mathbb{R}$ nên hàm số có tập xác định $D = \\mathbb{R}$. Do tử và mẫu đều là các hàm sơ cấp liên tục trên $\\mathbb{R}$ và mẫu luôn khác $0$, hàm số liên tục trên toàn bộ $(-\\infty; +\\infty)$.</p>
+                        `
+                    }
+                ]
+            },
+
+            b3_ops: {
+                branchName: "Nhánh 3 • Các định lý cơ bản",
+                title: "Phép toán trên các hàm số liên tục",
+                headerBg: "bg-gradient-to-r from-purple-600 to-violet-500",
+                questions: [
+                    {
+                        type: "mcq",
+                        prompt: "Giả sử hai hàm số $y = f(x)$ và $y = g(x)$ cùng liên tục tại điểm $x_0$. Hàm số nào sau đây <strong>có thể không</strong> liên tục tại $x_0$?",
+                        options: [
+                            "$y = \\dfrac{f(x)}{g(x)}$",
+                            "$y = f(x) + g(x)$",
+                            "$y = f(x) - g(x)$",
+                            "$y = 3f(x) \\cdot g(x)$"
+                        ],
+                        correctIndex: 0,
+                        solution: `
+                            <p>Theo định lý về phép toán của hàm số liên tục: tổng, hiệu, tích của hai hàm số liên tục tại $x_0$ luôn liên tục tại $x_0$. Riêng thương $y = \\dfrac{f(x)}{g(x)}$ chỉ liên tục tại $x_0$ khi có thêm điều kiện $g(x_0) \\ne 0$.</p>
+                        `
+                    },
+                    {
+                        type: "mcq",
+                        prompt: "Cho hàm số $h(x) = \\sin x + \\dfrac{1}{x - 2}$. Tập hợp các điểm mà tại đó hàm số $h(x)$ liên tục là:",
+                        options: [
+                            "$(-\\infty; 2) \\cup (2; +\\infty)$",
+                            "$\\mathbb{R}$",
+                            "$(2; +\\infty)$",
+                            "$(-\\infty; 2)$"
+                        ],
+                        correctIndex: 0,
+                        solution: `
+                            <p>• Hàm $f(x) = \\sin x$ liên tục trên $\\mathbb{R}$.</p>
+                            <p>• Hàm $g(x) = \\dfrac{1}{x - 2}$ liên tục trên $(-\\infty; 2)$ và $(2; +\\infty)$.</p>
+                            <p>• Do đó tổng $h(x) = f(x) + g(x)$ liên tục trên $(-\\infty; 2) \\cup (2; +\\infty)$.</p>
+                        `
+                    }
+                ]
+            },
+
+            b4_ivt: {
+                branchName: "Nhánh 4 • Định lý giá trị trung gian",
+                title: "Định lý về nghiệm của phương trình",
+                headerBg: "bg-gradient-to-r from-orange-500 to-amber-500",
+                questions: [
+                    {
+                        type: "mcq",
+                        prompt: "Cho hàm số $y = f(x)$ liên tục trên đoạn $[a; b]$. Điều kiện nào dưới đây đảm bảo phương trình $f(x) = 0$ có ít nhất một nghiệm trong khoảng $(a; b)$?",
+                        options: [
+                            "$f(a) \\cdot f(b) < 0$",
+                            "$f(a) \\cdot f(b) > 0$",
+                            "$f(a) + f(b) = 0$",
+                            "$f(a) < f(b)$"
+                        ],
+                        correctIndex: 0,
+                        solution: `
+                            <p>Hệ quả của Định lý giá trị trung gian: Nếu hàm số $y = f(x)$ liên tục trên đoạn $[a; b]$ và $f(a)\\cdot f(b) < 0$ (tức $f(a)$ và $f(b)$ trái dấu) thì tồn tại ít nhất một điểm $c \\in (a; b)$ sao cho $f(c) = 0$.</p>
+                        `
+                    },
+                    {
+                        type: "mcq",
+                        prompt: "Phương trình $x^3 + 2x - 5 = 0$ có ít nhất một nghiệm nằm trong khoảng nào sau đây?",
+                        options: [
+                            "$(1; 2)$",
+                            "$(-1; 0)$",
+                            "$(0; 1)$",
+                            "$(-2; -1)$"
+                        ],
+                        correctIndex: 0,
+                        solution: `
+                            <p>Xét hàm đa thức $f(x) = x^3 + 2x - 5$ liên tục trên $\\mathbb{R}$:</p>
+                            <p>• $f(0) = -5$, $f(1) = 1 + 2 - 5 = -2$, $f(2) = 8 + 4 - 5 = 7$.</p>
+                            <p>• Nhận thấy $f(1) \\cdot f(2) = (-2) \\cdot 7 = -14 < 0$. Do đó phương trình có ít nhất một nghiệm thuộc khoảng $(1; 2)$.</p>
+                        `
+                    }
+                ]
+            },
+
+            b4_app: {
+                branchName: "Nhánh 4 • Định lý giá trị trung gian",
+                title: "Ứng dụng & Minh họa đồ thị cắt trục hoành",
+                headerBg: "bg-gradient-to-r from-orange-500 to-amber-500",
+                questions: [
+                    {
+                        type: "mcq",
+                        prompt: "Cho phương trình $2x^4 - 5x^2 + x + 1 = 0$. Khẳng định nào sau đây là đúng?",
+                        options: [
+                            "Phương trình có ít nhất hai nghiệm phân biệt trong khoảng $(-1; 1)$.",
+                            "Phương trình vô nghiệm trên $\\mathbb{R}$.",
+                            "Phương trình không có nghiệm trong khoảng $(0; 1)$.",
+                            "Phương trình chỉ có duy nhất một nghiệm."
+                        ],
+                        correctIndex: 0,
+                        solution: `
+                            <p>Xét hàm số $f(x) = 2x^4 - 5x^2 + x + 1$ liên tục trên $\\mathbb{R}$:</p>
+                            <p>• $f(-1) = 2(1) - 5(1) - 1 + 1 = -3 < 0$.</p>
+                            <p>• $f(0) = 1 > 0$.</p>
+                            <p>• $f(1) = 2 - 5 + 1 + 1 = -1 < 0$.</p>
+                            <p>Vì $f(-1)\\cdot f(0) < 0$ và $f(0)\\cdot f(1) < 0$ nên đồ thị hàm số cắt trục hoành ít nhất một lần trên $(-1; 0)$ và ít nhất một lần trên $(0; 1)$. Vậy phương trình có ít nhất hai nghiệm phân biệt thuộc $(-1; 1)$.</p>
+                        `
+                    },
+                    {
+                        type: "input",
+                        prompt: "Xét hàm số $f(x) = x^5 + x - 1$. Để chứng minh phương trình $f(x) = 0$ có nghiệm trên $(0; 1)$, ta tính tích $f(0) \\cdot f(1)$. Giá trị của tích này bằng bao nhiêu? (Nhập một số nguyên)",
+                        placeholder: "Ví dụ: -1",
+                        acceptedAnswers: ["-1"],
+                        solution: `
+                            <p>• Ta có $f(0) = 0^5 + 0 - 1 = -1$.</p>
+                            <p>• $f(1) = 1^5 + 1 - 1 = 1$.</p>
+                            <p>• Suy ra $f(0) \\cdot f(1) = (-1) \\cdot 1 = -1 < 0$.</p>
+                        `
+                    }
+                ]
+            }
+        };
+
+        // Trạng thái hiện tại của ứng dụng
+        let currentTopicKey = null;
+        let currentQuestionIndex = 0;
+        let selectedOptionIndex = null;
+        const completedSet = new Set(); // Lưu mã câu đã làm đúng: "topicKey_qIdx"
+
+        // Tính tổng số câu hỏi toàn sơ đồ
+        function getTotalQuestionsCount() {
+            let total = 0;
+            Object.values(curriculumData).forEach(topic => {
+                total += topic.questions.length;
+            });
+            return total;
+        }
+
+        function updateProgressUI() {
+            document.getElementById('progress-count').textContent = completedSet.size;
+            document.getElementById('total-count').textContent = getTotalQuestionsCount();
+        }
+
+        // Render công thức toán bằng KaTeX
+        function renderMath(element = document.body) {
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(element, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false },
+                        { left: '\\(', right: '\\)', display: false },
+                        { left: '\\[', right: '\\]', display: true }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        // Mở Modal bài tập theo mã nhánh/thẻ kiến thức
+        function openTopicModal(topicKey) {
+            const topic = curriculumData[topicKey];
+            if (!topic) return;
+
+            currentTopicKey = topicKey;
+            currentQuestionIndex = 0;
+
+            const modal = document.getElementById('exercise-modal');
+            const header = document.getElementById('modal-header');
+            header.className = `px-5 sm:px-6 py-4 text-white flex items-center justify-between gap-3 ${topic.headerBg}`;
+
+            document.getElementById('modal-branch-badge').textContent = topic.branchName;
+            document.getElementById('modal-title').textContent = topic.title;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+
+            renderQuestionTabs();
+            loadQuestion(0);
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('exercise-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        // Vẽ các tab Câu 1, Câu 2, Câu 3...
+        function renderQuestionTabs() {
+            const topic = curriculumData[currentTopicKey];
+            const tabsContainer = document.getElementById('question-tabs');
+            tabsContainer.innerHTML = '';
+
+            topic.questions.forEach((q, idx) => {
+                const isDone = completedSet.has(`${currentTopicKey}_${idx}`);
+                const isActive = idx === currentQuestionIndex;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => loadQuestion(idx);
+                btn.className = `px-3 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${
+                    isActive
+                        ? 'bg-slate-800 text-white shadow-sm'
+                        : 'bg-white text-slate-600 hover:bg-slate-200/70 border border-slate-200'
+                }`;
+                btn.innerHTML = `
+                    <span>Câu ${idx + 1}</span>
+                    ${isDone ? '<i class="fa-solid fa-circle-check text-emerald-400"></i>' : ''}
+                `;
+                tabsContainer.appendChild(btn);
+            });
+        }
+
+        // Nạp nội dung câu hỏi cụ thể
+        function loadQuestion(index) {
+            const topic = curriculumData[currentTopicKey];
+            if (!topic || !topic.questions[index]) return;
+
+            currentQuestionIndex = index;
+            selectedOptionIndex = null;
+            const q = topic.questions[index];
+
+            renderQuestionTabs();
+
+            // Nhãn loại câu hỏi
+            const typeBadge = document.getElementById('question-type-badge');
+            typeBadge.textContent = q.type === 'mcq' ? 'Trắc nghiệm 4 lựa chọn' : 'Tự luận ngắn / Điền đáp số';
+
+            // Đề bài
+            const qTextEl = document.getElementById('question-text');
+            qTextEl.innerHTML = q.prompt;
+
+            // Vùng trả lời
+            const answerArea = document.getElementById('answer-area');
+            answerArea.innerHTML = '';
+
+            if (q.type === 'mcq') {
+                const letters = ['A', 'B', 'C', 'D'];
+                q.options.forEach((opt, optIdx) => {
+                    const optionBtn = document.createElement('button');
+                    optionBtn.type = 'button';
+                    optionBtn.dataset.index = optIdx;
+                    optionBtn.onclick = () => selectMcqOption(optIdx);
+                    optionBtn.className = 'mcq-option w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 border-slate-200 hover:border-blue-400 bg-white transition flex items-center gap-3.5 group';
+                    optionBtn.innerHTML = `
+                        <span class="opt-letter w-8 h-8 rounded-xl bg-slate-100 group-hover:bg-blue-100 text-slate-700 group-hover:text-blue-700 font-extrabold text-sm flex items-center justify-center shrink-0 transition">
+                            ${letters[optIdx]}
+                        </span>
+                        <span class="text-sm sm:text-base text-slate-800 font-medium">${opt}</span>
+                    `;
+                    answerArea.appendChild(optionBtn);
+                });
+            } else {
+                answerArea.innerHTML = `
+                    <div class="bg-white border-2 border-slate-200 focus-within:border-blue-500 rounded-2xl p-4 transition">
+                        <label for="short-answer-input" class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+                            Nhập câu trả lời của bạn:
+                        </label>
+                        <input id="short-answer-input" type="text" placeholder="${q.placeholder || 'Nhập đáp số...'}" 
+                            onkeydown="if(event.key==='Enter') checkAnswer()"
+                            class="w-full text-base sm:text-lg font-bold text-slate-800 bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500">
+                    </div>
+                `;
+            }
+
+            // Ẩn phản hồi & lời giải cũ
+            const fbBox = document.getElementById('feedback-box');
+            fbBox.classList.add('hidden');
+            fbBox.innerHTML = '';
+
+            const solBox = document.getElementById('solution-box');
+            solBox.classList.add('hidden');
+            document.getElementById('solution-text').innerHTML = q.solution;
+            document.getElementById('btn-show-solution').innerHTML = '<i class="fa-regular fa-eye"></i><span>Xem lời giải</span>';
+
+            // Cập nhật nút Câu tiếp
+            const nextBtn = document.getElementById('btn-next');
+            if (index < topic.questions.length - 1) {
+                nextBtn.innerHTML = '<span>Câu tiếp</span><i class="fa-solid fa-arrow-right"></i>';
+            } else {
+                nextBtn.innerHTML = '<span>Quay lại Câu 1</span><i class="fa-solid fa-rotate-left"></i>';
+            }
+
+            renderMath(document.getElementById('modal-body'));
+        }
+
+        // Chọn 1 đáp án trắc nghiệm
+        function selectMcqOption(idx) {
+            selectedOptionIndex = idx;
+            const buttons = document.querySelectorAll('.mcq-option');
+            buttons.forEach((btn, i) => {
+                const letterSpan = btn.querySelector('.opt-letter');
+                if (i === idx) {
+                    btn.className = 'mcq-option w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 border-blue-600 bg-blue-50/70 transition flex items-center gap-3.5 shadow-sm';
+                    letterSpan.className = 'opt-letter w-8 h-8 rounded-xl bg-blue-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0';
+                } else {
+                    btn.className = 'mcq-option w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 border-slate-200 hover:border-blue-400 bg-white transition flex items-center gap-3.5';
+                    letterSpan.className = 'opt-letter w-8 h-8 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-sm flex items-center justify-center shrink-0';
+                }
+            });
+        }
+
+        // Kiểm tra đáp án
+        function checkAnswer() {
+            const topic = curriculumData[currentTopicKey];
+            const q = topic.questions[currentQuestionIndex];
+            const fbBox = document.getElementById('feedback-box');
+
+            let isCorrect = false;
+
+            if (q.type === 'mcq') {
+                if (selectedOptionIndex === null) {
+                    showFeedback(false, "Vui lòng chọn một phương án A, B, C hoặc D trước khi kiểm tra!");
+                    return;
+                }
+                isCorrect = (selectedOptionIndex === q.correctIndex);
+
+                // Tô màu trực quan đáp án đúng / sai
+                const buttons = document.querySelectorAll('.mcq-option');
+                buttons.forEach((btn, i) => {
+                    const letterSpan = btn.querySelector('.opt-letter');
+                    if (i === q.correctIndex) {
+                        btn.className = 'mcq-option w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50/80 transition flex items-center gap-3.5';
+                        letterSpan.className = 'opt-letter w-8 h-8 rounded-xl bg-emerald-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0';
+                    } else if (i === selectedOptionIndex && !isCorrect) {
+                        btn.className = 'mcq-option w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 border-rose-500 bg-rose-50/80 transition flex items-center gap-3.5';
+                        letterSpan.className = 'opt-letter w-8 h-8 rounded-xl bg-rose-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0';
+                    }
+                });
+            } else {
+                const inputEl = document.getElementById('short-answer-input');
+                const userVal = (inputEl ? inputEl.value : '').trim().replace(/\s+/g, '');
+                if (!userVal) {
+                    showFeedback(false, "Bạn chưa nhập đáp số vào ô trống!");
+                    return;
+                }
+                isCorrect = q.acceptedAnswers.some(ans => ans.toLowerCase() === userVal.toLowerCase());
+            }
+
+            if (isCorrect) {
+                completedSet.add(`${currentTopicKey}_${currentQuestionIndex}`);
+                updateProgressUI();
+                renderQuestionTabs();
+                showFeedback(true, "Chính xác! Bạn đã nắm vững kiến thức phần này.");
+                // Tự động mở lời giải để học sinh đối chiếu cách trình bày chuẩn
+                document.getElementById('solution-box').classList.remove('hidden');
+                document.getElementById('btn-show-solution').innerHTML = '<i class="fa-regular fa-eye-slash"></i><span>Ẩn lời giải</span>';
+                renderMath(document.getElementById('solution-box'));
+            } else {
+                showFeedback(false, "Chưa chính xác. Hãy thử tính toán lại hoặc nhấn \"Xem lời giải\" để tham khảo hướng dẫn nhé!");
+            }
+        }
+
+        function showFeedback(success, message) {
+            const fbBox = document.getElementById('feedback-box');
+            fbBox.classList.remove('hidden');
+            if (success) {
+                fbBox.className = 'rounded-2xl p-4 border border-emerald-300 bg-emerald-50 text-emerald-800 text-sm font-semibold flex items-center gap-3';
+                fbBox.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 text-lg shrink-0"></i><span>${message}</span>`;
+            } else {
+                fbBox.className = 'rounded-2xl p-4 border border-rose-300 bg-rose-50 text-rose-800 text-sm font-semibold flex items-center gap-3';
+                fbBox.innerHTML = `<i class="fa-solid fa-circle-exclamation text-rose-600 text-lg shrink-0"></i><span>${message}</span>`;
+            }
+        }
+
+        function toggleSolution() {
+            const solBox = document.getElementById('solution-box');
+            const btn = document.getElementById('btn-show-solution');
+            const isHidden = solBox.classList.contains('hidden');
+            if (isHidden) {
+                solBox.classList.remove('hidden');
+                btn.innerHTML = '<i class="fa-regular fa-eye-slash"></i><span>Ẩn lời giải</span>';
+                renderMath(solBox);
+            } else {
+                solBox.classList.add('hidden');
+                btn.innerHTML = '<i class="fa-regular fa-eye"></i><span>Xem lời giải</span>';
+            }
+        }
+
+        function nextQuestion() {
+            const topic = curriculumData[currentTopicKey];
+            const nextIdx = (currentQuestionIndex + 1) % topic.questions.length;
+            loadQuestion(nextIdx);
+        }
+
+        // Vẽ các đường cong Bezier SVG nối Trung tâm tới 4 nhánh trên màn hình lớn
+        function drawMindmapConnectors() {
+            const svg = document.getElementById('mindmap-connectors');
+            const container = document.getElementById('mindmap-container');
+            const hub = document.getElementById('hub-desktop');
+
+            if (!svg || !container || !hub || window.innerWidth < 1024) {
+                if (svg) svg.innerHTML = '';
+                return;
+            }
+
+            const cRect = container.getBoundingClientRect();
+            const hRect = hub.getBoundingClientRect();
+
+            const hubCenterX = (hRect.left - cRect.left) + hRect.width / 2;
+            const hubCenterY = (hRect.top - cRect.top) + hRect.height / 2;
+
+            const branches = [
+                { id: 'branch-1', color: '#3b82f6', side: 'left' },
+                { id: 'branch-2', color: '#10b981', side: 'right' },
+                { id: 'branch-3', color: '#8b5cf6', side: 'left' },
+                { id: 'branch-4', color: '#f97316', side: 'right' }
+            ];
+
+            let pathsHTML = '';
+            branches.forEach(b => {
+                const el = document.getElementById(b.id);
+                if (!el) return;
+                const bRect = el.getBoundingClientRect();
+
+                const startX = b.side === 'left' ? (hRect.left - cRect.left) : (hRect.right - cRect.left);
+                const startY = hubCenterY;
+
+                const endX = b.side === 'left' ? (bRect.right - cRect.left) : (bRect.left - cRect.left);
+                const endY = (bRect.top - cRect.top) + 28; // Nối vào thanh tiêu đề từng nhánh
+
+                const ctrlOffset = Math.abs(endX - startX) * 0.5;
+                const c1X = b.side === 'left' ? startX - ctrlOffset : startX + ctrlOffset;
+                const c2X = b.side === 'left' ? endX + ctrlOffset : endX - ctrlOffset;
+
+                pathsHTML += `
+                    <path d="M ${startX} ${startY} C ${c1X} ${startY}, ${c2X} ${endY}, ${endX} ${endY}"
+                          fill="none" stroke="${b.color}" stroke-width="3.5" stroke-linecap="round" opacity="0.75"/>
+                    <circle cx="${endX}" cy="${endY}" r="5" fill="${b.color}" />
+                `;
+            });
+
+            svg.innerHTML = pathsHTML;
+        }
+
+        // Đóng modal khi bấm phím ESC hoặc click ra ngoài vùng nội dung
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        document.getElementById('exercise-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'exercise-modal') closeModal();
+        });
+
+        // Khởi tạo khi trang tải xong
+        window.addEventListener('load', () => {
+            renderMath(document.body);
+            updateProgressUI();
+            setTimeout(drawMindmapConnectors, 120);
+        });
+
+        window.addEventListener('resize', drawMindmapConnectors);
+    </script>
+</body>
+</html>
