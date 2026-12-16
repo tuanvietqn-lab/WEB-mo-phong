@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kho Mô Phỏng Toán THPT - Lớp 10, 11, 12</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Be Vietnam Pro -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Be Vietnam Pro"', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              800: '#1e293b',
+              900: '#0f172a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Tùy chỉnh thanh cuộn và hiệu ứng mượt */
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      font-family: 'Be Vietnam Pro', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    /* Hiệu ứng xoay mũi tên Accordion */
+    .chevron-icon {
+      transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .is-open > .accordion-header .chevron-icon {
+      transform: rotate(180deg);
+    }
+    /* Ẩn hiện nội dung Accordion */
+    .accordion-content {
+      display: none;
+    }
+    .is-open > .accordion-content {
+      display: block;
+      animation: fadeIn 0.2s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Nền lưới toán học nhẹ ở Header */
+    .math-grid-bg {
+      background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="bg-gradient-to-br from-slate-900 via-indigo-950 to-indigo-900 text-white shadow-lg math-grid-bg">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-7 sm:py-9">
+      <!-- Hàng trên: Logo/Tiêu đề & Nút hướng dẫn -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center shrink-0 shadow-inner">
+            <!-- Icon Toán học SVG -->
+            <svg class="w-7 h-7 text-indigo-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.745 3A23.933 23.933 0 003 12c0 3.183.62 6.22 1.745 9M19.5 3c.967 2.78 1.5 5.817 1.5 9s-.533 6.22-1.5 9M8.25 8.885l1.444-.89a.75.75 0 011.105.402l2.402 7.206a.75.75 0 001.104.401l1.445-.889m-8.25.75l.213.09a1.687 1.687 0 002.062-.617l4.45-6.676a1.688 1.688 0 012.062-.618l.213.09" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+              Kho Mô Phỏng Toán THPT
+            </h1>
+            <p class="text-indigo-200 text-sm sm:text-base mt-0.5">
+              Tài nguyên trực quan phục vụ giảng dạy — Lớp 10, 11, 12 (GDPT 2018)
+            </p>
+          </div>
+        </div>
+
+        <button
+          id="btn-open-guide"
+          type="button"
+          class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-sm font-medium text-white transition active:scale-95 shrink-0 cursor-pointer"
+        >
+          <svg class="w-4 h-4 text-indigo-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>Hướng dẫn thêm bài</span>
+        </button>
+      </div>
+
+      <!-- Hàng dưới: Thanh tìm kiếm & Thống kê -->
+      <div class="mt-6 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+        <!-- Ô tìm kiếm -->
+        <div class="relative flex-1 max-w-2xl">
+          <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+            <svg class="w-5 h-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
+            </svg>
+          </div>
+          <input
+            id="search-input"
+            type="text"
+            placeholder="Tìm tên bài học, tên mô phỏng hoặc mã Slot (vd: L10-C6-B16, đồ thị...)"
+            class="w-full pl-11 pr-10 py-3 rounded-xl bg-white text-slate-900 placeholder-slate-400 text-sm sm:text-base shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-400"
+          />
+          <button
+            id="btn-clear-search"
+            type="button"
+            class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer"
+            title="Xóa tìm kiếm"
+          >
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Bộ đếm thống kê -->
+        <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
+          <div class="flex-1 md:flex-none px-4 py-2.5 rounded-xl bg-white/10 border border-white/10 backdrop-blur-sm text-center">
+            <div class="text-xs text-indigo-200 font-medium">Tổng số bài học</div>
+            <div id="stat-total-lessons" class="text-lg font-bold text-white leading-tight">0</div>
+          </div>
+          <div class="flex-1 md:flex-none px-4 py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-400/30 backdrop-blur-sm text-center">
+            <div class="text-xs text-emerald-200 font-medium">Mô phỏng hiện có</div>
+            <div id="stat-total-sims" class="text-lg font-bold text-emerald-300 leading-tight">0</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== THANH CÔNG CỤ LỌC & ĐIỀU KHIỂN ==================== -->
+  <section class="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <!-- Tabs chọn khối lớp -->
+      <div class="flex flex-wrap items-center gap-1.5" role="tablist">
+        <button data-grade="all" class="grade-tab px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-indigo-600 text-white shadow-sm">
+          Tất cả khối
+        </button>
+        <button data-grade="10" class="grade-tab px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200">
+          Toán 10
+        </button>
+        <button data-grade="11" class="grade-tab px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200">
+          Toán 11
+        </button>
+        <button data-grade="12" class="grade-tab px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200">
+          Toán 12
+        </button>
+      </div>
+
+      <!-- Công tắc lọc & Mở/Thu gọn tất cả -->
+      <div class="flex flex-wrap items-center justify-between sm:justify-end gap-3">
+        <!-- Toggle: Chỉ hiện bài đã có mô phỏng -->
+        <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+          <div class="relative">
+            <input id="toggle-only-sims" type="checkbox" class="sr-only peer" />
+            <div class="w-10 h-6 bg-slate-200 rounded-full peer peer-checked:bg-indigo-600 transition-colors"></div>
+            <div class="absolute left-1 top-1 w-4 h-4 bg-white rounded-full shadow transition-transform peer-checked:translate-x-4"></div>
+          </div>
+          <span class="text-sm font-medium text-slate-700">Chỉ hiện bài đã có mô phỏng</span>
+        </label>
+
+        <div class="h-5 w-px bg-slate-200 hidden sm:block"></div>
+
+        <!-- Nút Mở / Thu gọn tất cả -->
+        <div class="flex items-center gap-1.5">
+          <button
+            id="btn-expand-all"
+            type="button"
+            class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition cursor-pointer"
+          >
+            Mở tất cả
+          </button>
+          <button
+            id="btn-collapse-all"
+            type="button"
+            class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 transition cursor-pointer"
+          >
+            Thu gọn
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== NỘI DUNG CHÍNH (ACCORDION 3 CẤP) ==================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <!-- Container render mục lục -->
+    <div id="curriculum-container" class="space-y-5"></div>
+
+    <!-- Trạng thái không tìm thấy kết quả -->
+    <div id="empty-state" class="hidden text-center py-16 px-4 bg-white rounded-2xl border border-slate-200 shadow-sm">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400 mb-3">
+        <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9.172 9.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+      <h3 class="text-lg font-bold text-slate-800">Không tìm thấy bài học phù hợp</h3>
+      <p class="text-sm text-slate-500 mt-1">Hãy thử từ khóa khác hoặc tắt bộ lọc "Chỉ hiện bài đã có mô phỏng".</p>
+    </div>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-white border-t border-slate-200 mt-auto">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs sm:text-sm text-slate-500">
+      <p>Kho Mô Phỏng Toán THPT — Chương trình GDPT 2018 (Kết nối tri thức với cuộc sống)</p>
+      <p>Thiết kế tối ưu cho GitHub Pages &amp; AI Agent (Antigravity)</p>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL XEM NHANH MÔ PHỎNG (IFRAME) ==================== -->
+  <div id="preview-modal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-5">
+    <div class="bg-white w-full max-w-6xl h-[90vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-slate-200">
+      <!-- Header Modal -->
+      <div class="px-4 sm:px-6 py-3.5 bg-slate-900 text-white flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h3 id="preview-title" class="text-sm sm:text-base font-bold truncate">Xem nhanh mô phỏng</h3>
+          <p id="preview-url" class="text-xs text-slate-400 truncate"></p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a
+            id="preview-external-link"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs sm:text-sm font-medium text-white transition"
+          >
+            <span>Mở tab mới</span>
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+            </svg>
+          </a>
+          <button
+            id="btn-close-preview"
+            type="button"
+            class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition cursor-pointer"
+            title="Đóng"
+          >
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <!-- Iframe -->
+      <div class="flex-1 bg-slate-100 relative">
+        <iframe
+          id="preview-iframe"
+          src=""
+          class="w-full h-full border-0"
+          allowfullscreen
+          loading="lazy"
+        ></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL HƯỚNG DẪN THÊM BÀI ==================== -->
+  <div id="guide-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-2xl max-h-[90vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-slate-200">
+      <div class="px-6 py-4 bg-indigo-950 text-white flex items-center justify-between">
+        <h3 class="text-base sm:text-lg font-bold flex items-center gap-2">
+          <svg class="w-5 h-5 text-indigo-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+          Hướng dẫn dùng với GitHub Pages &amp; Antigravity
+        </h3>
+        <button id="btn-close-guide" type="button" class="p-1.5 rounded-lg text-indigo-200 hover:text-white hover:bg-white/10 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-5 text-sm text-slate-700 leading-relaxed">
+        <div>
+          <h4 class="font-bold text-slate-900 mb-1.5">1. Cấu trúc thư mục gợi ý trên GitHub</h4>
+          <pre class="bg-slate-900 text-slate-100 p-3.5 rounded-xl text-xs overflow-x-auto"><code>repo-toan-thpt/
+├── index.html          &lt;-- File cổng lưu trữ này
+├── lop10/
+│   └── bai16-parabol.html
+├── lop11/
+│   └── bai3-ham-luong-giac.html
+└── lop12/
+    └── bai4-khao-sat-ham-so.html</code></pre>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-slate-900 mb-1.5">2. Câu lệnh mẫu ra lệnh cho Antigravity</h4>
+          <p class="mb-2">Bấm nút <strong>Copy Slot</strong> ở bài học muốn thêm, sau đó nhắn cho Antigravity:</p>
+          <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3.5 text-indigo-950 font-medium text-xs sm:text-sm">
+            "Hãy tạo file mô phỏng <code class="bg-white px-1.5 py-0.5 rounded border border-indigo-200">./lop10/bai16-parabol.html</code> và chèn liên kết vào đúng vị trí <code class="bg-white px-1.5 py-0.5 rounded border border-indigo-200">/* [SLOT: L10-C6-B16] */</code> trong file <code class="bg-white px-1.5 py-0.5 rounded border border-indigo-200">index.html</code>."
+          </div>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-slate-900 mb-1.5">3. Tự điền thủ công trong code</h4>
+          <p class="mb-2">Mở cuối file <code class="bg-slate-100 px-1.5 py-0.5 rounded">index.html</code>, tìm biến <code class="bg-slate-100 px-1.5 py-0.5 rounded">CURRICULUM_DATA</code> và thêm object vào mảng <code class="bg-slate-100 px-1.5 py-0.5 rounded">simulations</code>:</p>
+          <pre class="bg-slate-900 text-emerald-300 p-3.5 rounded-xl text-xs overflow-x-auto"><code>{
+  title: "Mô phỏng đồ thị Parabol y = ax² + bx + c",
+  url: "./lop10/bai16-parabol.html",
+  desc: "Kéo thanh trượt a, b, c để quan sát đỉnh và trục đối xứng.",
+  tag: "Đồ thị"
+}</code></pre>
+        </div>
+      </div>
+
+      <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end">
+        <button id="btn-ok-guide" type="button" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition cursor-pointer">
+          Đã hiểu
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST THÔNG BÁO COPY ==================== -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 translate-y-20 opacity-0 pointer-events-none transition-all duration-300 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-xl text-sm font-medium flex items-center gap-2">
+    <svg class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+    </svg>
+    <span id="toast-message">Đã sao chép mã Slot!</span>
+  </div>
+
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  <script>
+    // =========================================================================
+    // PHẦN 1: LOGIC HIỂN THỊ, TÌM KIẾM, LỌC & TƯƠNG TÁC GIAO DIỆN
+    // (Không cần chỉnh sửa phần này khi chỉ thêm bài mô phỏng mới)
+    // =========================================================================
+
+    const state = {
+      selectedGrade: 'all', // 'all' | '10' | '11' | '12'
+      searchQuery: '',
+      onlyWithSims: false,
+      openGrades: new Set(['10', '11', '12']),
+      openChapters: new Set(),
+      openLessons: new Set(),
+    };
+
+    // Chuẩn hóa chuỗi tiếng Việt để tìm kiếm không phân biệt dấu
+    function normalizeText(str) {
+      return (str || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd');
+    }
+
+    // Hiển thị thông báo Toast nhỏ gọn
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-message');
+      msgEl.textContent = message;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2200);
+    }
+
+    // Sao chép văn bản an toàn (hỗ trợ cả iframe / GitHub Pages)
+    function copyToClipboard(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(`Đã copy mã Slot: ${text}`);
+      } catch (err) {
+        showToast('Không thể copy tự động, hãy chọn thủ công.');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // Màu sắc badge theo tag mô phỏng
+    function getTagStyle(tag) {
+      const t = normalizeText(tag);
+      if (t.includes('3d') || t.includes('khong gian')) return 'bg-purple-100 text-purple-700 border-purple-200';
+      if (t.includes('do thi') || t.includes('ham so')) return 'bg-sky-100 text-sky-700 border-sky-200';
+      if (t.includes('tuong tac')) return 'bg-emerald-100 text-emerald-700 border-emerald-200';
+      if (t.includes('xac suat') || t.includes('thong ke')) return 'bg-amber-100 text-amber-700 border-amber-200';
+      return 'bg-indigo-100 text-indigo-700 border-indigo-200';
+    }
+
+    // Cập nhật bộ đếm thống kê trên Header
+    function updateStats() {
+      let totalLessons = 0;
+      let totalSims = 0;
+      CURRICULUM_DATA.forEach(grade => {
+        grade.chapters.forEach(chapter => {
+          totalLessons += chapter.lessons.length;
+          chapter.lessons.forEach(lesson => {
+            totalSims += (lesson.simulations || []).length;
+          });
+        });
+      });
+      document.getElementById('stat-total-lessons').textContent = totalLessons;
+      document.getElementById('stat-total-sims').textContent = totalSims;
+    }
+
+    // Mở Modal xem nhanh Iframe
+    function openPreviewModal(title, url) {
+      const modal = document.getElementById('preview-modal');
+      document.getElementById('preview-title').textContent = title;
+      document.getElementById('preview-url').textContent = url;
+      document.getElementById('preview-external-link').href = url;
+      document.getElementById('preview-iframe').src = url;
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closePreviewModal() {
+      const modal = document.getElementById('preview-modal');
+      document.getElementById('preview-iframe').src = '';
+      modal.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    // Render toàn bộ cây mục lục Accordion 3 cấp
+    function renderCurriculum() {
+      const container = document.getElementById('curriculum-container');
+      const emptyState = document.getElementById('empty-state');
+      const q = normalizeText(state.searchQuery.trim());
+      const isSearching = q.length > 0;
+
+      let html = '';
+      let visibleGradesCount = 0;
+
+      CURRICULUM_DATA.forEach(grade => {
+        // Lọc theo tab khối lớp
+        if (state.selectedGrade !== 'all' && String(grade.grade) !== state.selectedGrade) {
+          return;
+        }
+
+        let gradeTotalSims = 0;
+        let chaptersHtml = '';
+        let visibleChaptersCount = 0;
+
+        grade.chapters.forEach((chapter, cIdx) => {
+          const chapterKey = `G${grade.grade}-C${cIdx}`;
+          let chapterSimsCount = 0;
+          let lessonsHtml = '';
+          let visibleLessonsCount = 0;
+
+          chapter.lessons.forEach(lesson => {
+            const sims = lesson.simulations || [];
+            const simCount = sims.length;
+
+            // Lọc "Chỉ hiện bài đã có mô phỏng"
+            if (state.onlyWithSims && simCount === 0) {
+              return;
+            }
+
+            // Lọc theo từ khóa tìm kiếm (tên bài, mã slot, tên chương, tên/mô tả mô phỏng)
+            if (isSearching) {
+              const matchLesson = normalizeText(lesson.name).includes(q) || normalizeText(lesson.id).includes(q);
+              const matchChapter = normalizeText(chapter.title).includes(q);
+              const matchSim = sims.some(s =>
+                normalizeText(s.title).includes(q) ||
+                normalizeText(s.desc).includes(q) ||
+                normalizeText(s.tag).includes(q)
+              );
+              if (!matchLesson && !matchChapter && !matchSim) {
+                return;
+              }
+            }
+
+            visibleLessonsCount++;
+            chapterSimsCount += simCount;
+            gradeTotalSims += simCount;
+
+            const isLessonOpen = state.openLessons.has(lesson.id) || isSearching || state.onlyWithSims;
+
+            // Nội dung bên trong cấp 3 (Bài học)
+            let lessonBodyHtml = '';
+            if (simCount === 0) {
+              lessonBodyHtml = `
+                <div class="border-2 border-dashed border-slate-200 rounded-xl p-4 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="flex items-center gap-2.5 text-slate-500 text-xs sm:text-sm">
+                    <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                    </svg>
+                    <span>Chưa có mô phỏng <span class="font-mono text-xs bg-white px-1.5 py-0.5 rounded border border-slate-200 text-slate-600 ml-1">Slot: ${lesson.id}</span></span>
+                  </div>
+                  <button
+                    type="button"
+                    onclick="copyToClipboard('${lesson.id}')"
+                    class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-indigo-50 text-slate-600 hover:text-indigo-700 border border-slate-200 hover:border-indigo-200 text-xs font-semibold transition cursor-pointer shrink-0"
+                    title="Sao chép mã Slot để gửi cho Antigravity"
+                  >
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                    </svg>
+                    Copy Slot
+                  </button>
+                </div>
+              `;
+            } else {
+              const cardsHtml = sims.map(sim => {
+                const safeTitle = (sim.title || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                const safeUrl = (sim.url || '#').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                return `
+                  <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm hover:shadow-md hover:border-indigo-300 transition flex flex-col justify-between gap-3">
+                    <div>
+                      <div class="flex items-start justify-between gap-2">
+                        <h5 class="font-bold text-slate-900 text-sm sm:text-base leading-snug">${sim.title}</h5>
+                        ${sim.tag ? `<span class="shrink-0 text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${getTagStyle(sim.tag)}">${sim.tag}</span>` : ''}
+                      </div>
+                      ${sim.desc ? `<p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">${sim.desc}</p>` : ''}
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+                      <button
+                        type="button"
+                        onclick="openPreviewModal('${safeTitle}', '${safeUrl}')"
+                        class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition cursor-pointer"
+                      >
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        </svg>
+                        Xem nhanh
+                      </button>
+                      <a
+                        href="${sim.url}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition"
+                      >
+                        <span>Mở toàn màn hình</span>
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                        </svg>
+                      </a>
+                    </div>
+                  </div>
+                `;
+              }).join('');
+
+              lessonBodyHtml = `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  ${cardsHtml}
+                </div>
+                <div class="mt-2.5 flex justify-end">
+                  <button
+                    type="button"
+                    onclick="copyToClipboard('${lesson.id}')"
+                    class="inline-flex items-center gap-1 text-[11px] font-medium text-slate-400 hover:text-indigo-600 transition cursor-pointer"
+                  >
+                    <span>Thêm mô phỏng vào Slot: ${lesson.id}</span>
+                  </button>
+                </div>
+              `;
+            }
+
+            lessonsHtml += `
+              <div class="lesson-item border border-slate-200/80 rounded-xl bg-white overflow-hidden ${isLessonOpen ? 'is-open' : ''}">
+                <button
+                  type="button"
+                  onclick="toggleLesson('${lesson.id}')"
+                  class="accordion-header w-full px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-slate-50 transition cursor-pointer"
+                >
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-2 h-2 rounded-full shrink-0 ${simCount > 0 ? 'bg-emerald-500' : 'bg-slate-300'}"></span>
+                    <span class="text-sm font-semibold text-slate-800 truncate sm:whitespace-normal">${lesson.name}</span>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    ${simCount > 0
+                      ? `<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">${simCount} mô phỏng</span>`
+                      : `<span class="hidden sm:inline-block px-2 py-0.5 rounded-full text-[11px] font-mono bg-slate-100 text-slate-400">${lesson.id}</span>`
+                    }
+                    <svg class="chevron-icon w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </div>
+                </button>
+                <div class="accordion-content px-4 pb-4 pt-1 bg-slate-50/40 border-t border-slate-100">
+                  ${lessonBodyHtml}
+                </div>
+              </div>
+            `;
+          });
+
+          if (visibleLessonsCount === 0) return;
+
+          visibleChaptersCount++;
+          const isChapterOpen = state.openChapters.has(chapterKey) || isSearching || state.onlyWithSims;
+          const volBadgeClass = chapter.volume === 1
+            ? 'bg-indigo-100 text-indigo-700'
+            : 'bg-amber-100 text-amber-800';
+
+          chaptersHtml += `
+            <div class="chapter-item border border-slate-200 rounded-xl bg-slate-50/70 overflow-hidden ${isChapterOpen ? 'is-open' : ''}">
+              <button
+                type="button"
+                onclick="toggleChapter('${chapterKey}')"
+                class="accordion-header w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-slate-100/80 transition cursor-pointer"
+              >
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wide ${volBadgeClass}">
+                    Tập ${chapter.volume}
+                  </span>
+                  <span class="text-sm sm:text-base font-bold text-slate-800">${chapter.title}</span>
+                </div>
+                <div class="flex items-center gap-2.5 shrink-0">
+                  <span class="text-xs font-medium text-slate-500 hidden sm:inline">${visibleLessonsCount} bài</span>
+                  ${chapterSimsCount > 0 ? `<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-500 text-white">${chapterSimsCount}</span>` : ''}
+                  <svg class="chevron-icon w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </div>
+              </button>
+              <div class="accordion-content p-3 sm:p-4 space-y-2.5 bg-white/60 border-t border-slate-200/80">
+                ${lessonsHtml}
+              </div>
+            </div>
+          `;
+        });
+
+        if (visibleChaptersCount === 0) return;
+
+        visibleGradesCount++;
+        const gradeKey = String(grade.grade);
+        const isGradeOpen = state.openGrades.has(gradeKey) || isSearching || state.onlyWithSims;
+
+        html += `
+          <section class="grade-item bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden ${isGradeOpen ? 'is-open' : ''}">
+            <button
+              type="button"
+              onclick="toggleGrade('${gradeKey}')"
+              class="accordion-header w-full px-5 sm:px-6 py-4 sm:py-5 bg-gradient-to-r from-slate-900 to-indigo-950 text-white flex items-center justify-between gap-4 text-left hover:from-slate-800 hover:to-indigo-900 transition cursor-pointer"
+            >
+              <div class="flex items-center gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center font-extrabold text-lg text-white shrink-0">
+                  ${grade.grade}
+                </div>
+                <div>
+                  <h2 class="text-lg sm:text-xl font-extrabold tracking-tight">${grade.title}</h2>
+                  <p class="text-xs sm:text-sm text-indigo-200 mt-0.5">
+                    ${visibleChaptersCount} chương • ${gradeTotalSims} mô phỏng hiện có
+                  </p>
+                </div>
+              </div>
+              <div class="flex items-center gap-3 shrink-0">
+                <span class="hidden sm:inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold ${gradeTotalSims > 0 ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30' : 'bg-white/10 text-indigo-200'}">
+                  ${gradeTotalSims} mô phỏng
+                </span>
+                <svg class="chevron-icon w-5 h-5 text-indigo-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </div>
+            </button>
+            <div class="accordion-content p-4 sm:p-5 space-y-3 bg-white">
+              ${chaptersHtml}
+            </div>
+          </section>
+        `;
+      });
+
+      container.innerHTML = html;
+      emptyState.classList.toggle('hidden', visibleGradesCount > 0);
+    }
+
+    // Các hàm đóng/mở Accordion
+    function toggleGrade(gradeKey) {
+      if (state.openGrades.has(gradeKey)) state.openGrades.delete(gradeKey);
+      else state.openGrades.add(gradeKey);
+      renderCurriculum();
+    }
+
+    function toggleChapter(chapterKey) {
+      if (state.openChapters.has(chapterKey)) state.openChapters.delete(chapterKey);
+      else state.openChapters.add(chapterKey);
+      renderCurriculum();
+    }
+
+    function toggleLesson(lessonId) {
+      if (state.openLessons.has(lessonId)) state.openLessons.delete(lessonId);
+      else state.openLessons.add(lessonId);
+      renderCurriculum();
+    }
+
+    // Gắn sự kiện sau khi DOM tải xong
+    document.addEventListener('DOMContentLoaded', () => {
+      // Mở sẵn Chương VI lớp 10 và Chương I lớp 12 để người dùng thấy ngay 2 ví dụ mẫu
+      state.openChapters.add('G10-C5');
+      state.openLessons.add('L10-C6-B16');
+      state.openChapters.add('G12-C0');
+      state.openLessons.add('L12-C1-B4');
+
+      updateStats();
+      renderCurriculum();
+
+      // Tabs chọn khối lớp
+      document.querySelectorAll('.grade-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedGrade = btn.dataset.grade;
+          document.querySelectorAll('.grade-tab').forEach(b => {
+            b.className = 'grade-tab px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200';
+          });
+          btn.className = 'grade-tab px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-indigo-600 text-white shadow-sm';
+          renderCurriculum();
+        });
+      });
+
+      // Tìm kiếm
+      const searchInput = document.getElementById('search-input');
+      const clearSearchBtn = document.getElementById('btn-clear-search');
+      searchInput.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        clearSearchBtn.classList.toggle('hidden', state.searchQuery.length === 0);
+        renderCurriculum();
+      });
+      clearSearchBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        state.searchQuery = '';
+        clearSearchBtn.classList.add('hidden');
+        renderCurriculum();
+        searchInput.focus();
+      });
+
+      // Toggle chỉ hiện bài có mô phỏng
+      document.getElementById('toggle-only-sims').addEventListener('change', (e) => {
+        state.onlyWithSims = e.target.checked;
+        renderCurriculum();
+      });
+
+      // Mở tất cả
+      document.getElementById('btn-expand-all').addEventListener('click', () => {
+        CURRICULUM_DATA.forEach(g => {
+          state.openGrades.add(String(g.grade));
+          g.chapters.forEach((c, cIdx) => {
+            state.openChapters.add(`G${g.grade}-C${cIdx}`);
+            c.lessons.forEach(l => state.openLessons.add(l.id));
+          });
+        });
+        renderCurriculum();
+      });
+
+      // Thu gọn tất cả
+      document.getElementById('btn-collapse-all').addEventListener('click', () => {
+        state.openChapters.clear();
+        state.openLessons.clear();
+        renderCurriculum();
+      });
+
+      // Đóng Modal xem nhanh
+      document.getElementById('btn-close-preview').addEventListener('click', closePreviewModal);
+      document.getElementById('preview-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'preview-modal') closePreviewModal();
+      });
+
+      // Modal hướng dẫn
+      const guideModal = document.getElementById('guide-modal');
+      document.getElementById('btn-open-guide').addEventListener('click', () => guideModal.classList.remove('hidden'));
+      document.getElementById('btn-close-guide').addEventListener('click', () => guideModal.classList.add('hidden'));
+      document.getElementById('btn-ok-guide').addEventListener('click', () => guideModal.classList.add('hidden'));
+      guideModal.addEventListener('click', (e) => {
+        if (e.target.id === 'guide-modal') guideModal.classList.add('hidden');
+      });
+
+      // Phím ESC để đóng modal
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closePreviewModal();
+          guideModal.classList.add('hidden');
+        }
+      });
+    });
+
+    /* =========================================================================
+     * PHẦN 2: DỮ LIỆU MỤC LỤC TOÁN THPT (GDPT 2018 - KẾT NỐI TRI THỨC)
+     * =========================================================================
+     * HƯỚNG DẪN DÀNH RIÊNG CHO AI AGENT (ANTIGRAVITY) VÀ NGƯỜI DÙNG:
+     *
+     * 1. Cấu trúc của mỗi đối tượng mô phỏng (simulation object):
+     *    {
+     *      title: "Tên hiển thị của mô phỏng",
+     *      url: "./lop10/ten-file-mo-phong.html",   // Hoặc link web ngoài
+     *      desc: "Mô tả ngắn gọn chức năng trực quan của mô phỏng",
+     *      tag: "Đồ thị"                            // Gợi ý: "Đồ thị", "3D", "Tương tác", "Xác suất"
+     *    }
+     *
+     * 2. Quy tắc chèn tự động cho Antigravity:
+     *    - Mỗi bài học đều có sẵn một thẻ đánh dấu dạng: /* [SLOT: L10-C1-B1] * /
+     *    - Khi thêm mô phỏng mới cho một bài học, hãy tìm chính xác chuỗi
+     *      /* [SLOT: <MÃ_BÀI>] * / tương ứng và chèn object mô phỏng vào mảng
+     *      `simulations` ngay phía trên thẻ đánh dấu đó (giữ lại thẻ đánh dấu
+     *      để có thể tiếp tục thêm nhiều mô phỏng khác cho cùng một bài học).
+     *
+     * 3. Lưu ý: Hiện có 2 mô phỏng ví dụ mẫu tại L10-C6-B16 và L12-C1-B4.
+     *    Bạn có thể xóa hoặc thay thế bất cứ lúc nào.
+     * ========================================================================= */
+    const CURRICULUM_DATA = [
+      // ==================== TOÁN 10 ====================
+      {
+        grade: 10,
+        title: "Toán 10",
+        chapters: [
+          {
+            volume: 1,
+            title: "Chương I: Mệnh đề và tập hợp",
+            lessons: [
+              {
+                id: "L10-C1-B1",
+                name: "Bài 1: Mệnh đề",
+                simulations: [
+                  /* [SLOT: L10-C1-B1] */
+                ]
+              },
+              {
+                id: "L10-C1-B2",
+                name: "Bài 2: Tập hợp và các phép toán trên tập hợp",
+                simulations: [
+                  /* [SLOT: L10-C1-B2] */
+                ]
+              }
+            ]
+          },
+          {
+            volume: 1,
+            title: "Chương II: Bất phương trình và hệ bất phương trình bậc nhất hai ẩn",
+            lessons: [
+              {
+                id: "L10-C2-B3",
+                name: "Bài 3: Bất phương trình bậc nhất hai ẩn",
+                simulations: [
+                  /* [SLOT: L10-C2-B3] */
+                ]
+              },
+              {
+                id: "L10-C2-B4",
+                name: "Bài 4: Hệ bất phương trình bậc nhất hai ẩn",
+                simulations: [
+                  /* [SLOT: L10-C2-B4] */
+                ]
+              }
+            ]
+          },
+          {
+            volume: 1,
+            title: "Chương III: Hệ thức lượng trong tam giác",
+            lessons: [
+              {
+                id: "L10-C3-B5",
+                name: "Bài 5: Giá trị lượng giác của một góc từ 0° đến 180°",
+                simulations: [
+                  /* [SLOT: L10-C3-B5] */
+                ]
+              },
+              {
+                id: "L10-C3-B6",
+                name: "Bài 6: Hệ thức lượng trong tam giác",
+                simulations: [
+                  /* [SLOT: L10-C3-B6] */
+                ]
+              }
+            ]
+          },
+          {
+            volume: 1,
+            title: "Chương IV: Vectơ",
+            lessons: [
+              {
+                id: "L10-C4-B7",
+                name: "Bài 7: Các khái niệm mở đầu",
+                simulations: [
+                  /* [SLOT: L10-C4-B7] */
+                ]
+              },
+              {
+                id: "L10-C4-B8",
+                name: "Bài 8: Tổng và hiệu của hai vectơ",
+                simulations: [
+                  /* [SLOT: L10-C4-B8] */
+                ]
+              },
+              {
+                id: "L10-C4-B9",
+                name: "Bài 9: Tích của một vectơ với một số",
+                simulations: [
+                  /* [SLOT: L10-C4-B9] */
+                ]
+              },
+              {
+                id: "L10-C4-B10",
+                name: "Bài 10: Vectơ trong mặt phẳng tọa độ",
+                simulations: [
+                  /* [SLOT: L10-C4-B10] */
+                ]
+              },
+              {
+                id: "L10-C4-B11",
+                name: "Bài 11: Tích vô hướng của hai vectơ",
+                simulations: [
+                  /* [SLOT: L10-C4-B11] */
+                ]
+              }
+            ]
+          },
+          {
+            volume: 1,
+            title: "Chương V: Các số đặc trưng của mẫu số liệu không ghép nhóm",
+            lessons: [
+              {
+                id: "L10-C5-B12",
+                name: "Bài 12: Số gần đúng và sai số",
+                simulations: [
+                  /* [SLOT: L10-C5-B12] */
+                ]
+              },
+              {
+                id: "L10-C5-B13",
+                name: "Bài 13: Các số đặc trưng đo xu thế trung tâm",
+                simulations: [
+                  /* [SLOT: L10-C5-B13] */
+                ]
+              },
+              {
+                id: "L10-C5-B14",
+                name: "Bài 14: Các số đặc trưng đo độ phân tán",
+                simulations: [
+                  /* [SLOT: L10-C5-B14] */
+                ]
+              }
+            ]
+          },
+          {
+            volume: 2,
+            title: "Chương VI: Hàm số, đồ thị và ứng dụng",
+            lessons: [
+              {
+                id: "L10-C6-B15",
+                name: "Bài 15: Hàm số",
+                simulations: [
+                  /* [SLOT: L10-C6-B15] */
+                ]
+              },
+              {
+                id: "L10-C6-B16",
+                name: "Bài 16: Hàm số bậc hai",
+                simulations: [
+                  // [VÍ DỤ MẪU - CÓ THỂ XÓA HOẶC THAY BẰNG FILE CỦA BẠN]
+                  {
+                    title: "Khám phá Parabol y = ax² + bx + c (Ví dụ mẫu)",
+                    url: "https://www.desmos.com/calculator?embed",
+                    desc: "Ví dụ minh họa giao diện thẻ mô phỏng. Bạn có thể xóa mục này và thay bằng link file HTML mô phỏng thực tế của mình.",
+                    tag: "Đồ thị"
+                  }
+                  /* [SLOT: L10-C6-B16] */
+                ]
+              },
+              {
+                id: "L10-C6-B17",
+                name: "Bài 17: Dấu của tam thức bậc hai",
+                simulations: [
+                  /* [SLOT: L10-C6-B17] */
+                ]
+              },
+              {
+                id: "L10-C6-B18",
+                name: "Bài 18: Phương trình quy về phương trình bậc hai",
+                simulations: [
+                  /* [SLOT: L10-C6-B18] */
+                ]
+              }
+            ]
+          },
+          {
+            volume: 2,
+            title: "Chương VII: Phương pháp tọa độ trong mặt phẳng",
+            lessons: [
+              {
+                id: "L10-C7-B19",
+                name: "Bài 19: Phương trình đường thẳng",
+                simulations: [
+                  /* [SLOT: L10-C7-B19] */
+                ]
+              },
+              {
+                id: "L10-C7-B20",
+                name: "Bài 20: Vị trí tương đối giữa hai đường thẳng. Góc và khoảng cách",
+                simulations: [
+                  /* [SLOT: L10-C7-B20] */
+                ]
+              },
+              {
+                id: "L10-C7-B21",
+                name: "Bài 21: Đường tròn trong mặt phẳng tọa độ",
+                simulations: [
+                  /* [SLOT: L10-C7-B21] */
+                ]
+              },
+              {
+                id: "L10-C7-B22",
+                name: "Bài 22: Ba đường conic",
+                simulations: [
+                  /* [SLOT: L10-C7-B22] */
+                ]
+              }
+            ]
+          },
+          {
+            volume: 2,
+            title: "Chương VIII: Đại số tổ hợp",
+            lessons: [
+              {
+                id: "L10-C8-B23",
+                name: "Bài 23: Quy tắc đếm",
+                simulations: [
+                  /* [SLOT: L10-C8-B23] */
+                ]
+              },
+              {
+                id: "L10-C8-B24",
+                name: "Bài 24: Hoán vị, chỉnh hợp và tổ hợp",
+                simulations: [
+                  /* [SLOT: L10-C8-B24] */
+                ]
+              },
+              {
+                id: "L10-C8-B25",
+                name: "Bài 25: Nhị thức Newton",
+                simulations: [
+                  /* [SLOT: L10-C8-B25] */
+                ]
+              }
+            ]
+          },
+          {
+            volume: 2,
+            title: "Chương IX: Tính xác suất theo định nghĩa cổ điển",
+            lessons: [
+              {
+                id: "L10-C9-B26",
+                name: "Bài 26: Biến cố và định nghĩa cổ điển của xác suất",
+                simulations: [
+                  /* [SLOT: L10-C9-B26] */
+                ]
+              },
+              {
+                id: "L10-C9-B27",
+                name: "Bài 27: Thực hành tính xác suất theo định nghĩa cổ điển",
+                simulations: [
+                  /* [SLOT: L10-C9-B27] */
+                ]
+              }
+            ]
+          }
+        ]
+      },
+
+      // ==================== TOÁN 11 ====================
+      {
+        grade: 11,
+        title: "Toán 11",
+        chapters: [
+          {
+            volume: 1,
+            title: "Chương I: Hàm số lượng giác và phương trình lượng giác",
+            lessons: [
+              {
+                id: "L11-C1-B1",
+                name: "Bài 1: Giá trị lượng giác của góc lượng giác",
+                simulations: [
+                  /* [SLOT: L11-C1-B1] */
+                ]
+              },
+              {
+                id: "L11-C1-B2",
+                name: "Bài 2: Công thức lượng giác",
+                simulations: [
+                  /* [SLOT: L11-C1-B2] */
+                ]
+              },
+              {
+                id: "L11-C1-B3",
+                name: "Bài 3: Hàm số lượng giác",
+                simulations: [
+                  /* [SLOT: L11-C1-B3] */
+                ]
+              },
+              {
+                id: "L11-C1-B4",
+                name: "Bài 4: Phương trình lượng giác cơ bản",
+                simulations: [
+                  /* [SLOT: L11-C1-B4] */
+                ]
+              }
+            ]
+          },
+          {
+            volume: 1,
+            title: "Chương II: Dãy số. Cấp số cộng và cấp số nhân",
+            lessons: [
+              {
+                id: "L11-C2-B5",
+                name: "Bài 5: Dãy số",
+                simulations: [
+                  /* [SLOT: L11-C2-B5] */
+                ]
+              },
+              {
+                id: "L11-C2-B6",
+                name: "Bài 6: Cấp số cộng",
+                simulations: [
+                  /* [SLOT: L11-C2-B6] */
+                ]
+              },
+              {
+                id: "L11-C2-B7",
+                name: "Bài 7: Cấp số nhân",
+                simulations: [
+                  /* [SLOT: L11-C2-B7] */
+                ]
+              }
+            ]
+          },
+          {
+            volume: 1,
+            title: "Chương III: Các số đặc trưng đo xu thế trung tâm của mẫu số liệu ghép nhóm",
+            lessons: [
+              {
+                id: "L11-C3-B8",
+                name: "Bài 8: Mẫu số liệu ghép nhóm",
+                simulations: [
+                  /* [SLOT: L11-C3-B8] */
+                ]
+              },
+              {
+                id: "L11-C3-B9",
+                name: "Bài 9: Các số đặc trưng đo xu thế trung tâm",
+                simulations: [
+                  /* [SLOT: L11-C3-B9] */
+                ]
+              }
+            ]
+          },
+          {
+            volume: 1,
+            title: "Chương IV: Quan hệ song song trong không gian",
+            lessons: [
+              {
+                id: "L11-C4-B10",
+                name: "Bài 10: Đường thẳng và mặt phẳng trong không gian",
+                simulations: [
+                  /* [SLOT: L11-C4-B10] */
+                ]
+              },
+              {
+                id: "L11-C4-B11",
+                name: "Bài 11: Hai đường thẳng song song",
+                simulations: [
+                  /* [SLOT: L11-C4-B11] */
+                ]
+              },
+              {
+                id: "L11-C4-B12",
+                name: "Bài 12: Đường thẳng và mặt phẳng song song",
+                simulations: [
+                  /* [SLOT: L11-C4-B12] */
+                ]
+              },
+              {
+                id: "L11-C4-B13",
+                name: "Bài 13: Hai mặt phẳng song song",
+                simulations: [
+                  /* [SLOT: L11-C4-B13] */
+                ]
+              },
+              {
+                id: "L11-C4-B14",
+                name: "Bài 14: Phép chiếu song song",
+                simulations: [
+                  /* [SLOT: L11-C4-B14] */
+                ]
+              }
+            ]
+          },
+          {
+            volume: 1,
+            title: "Chương V: Giới hạn. Hàm số liên tục",
+            lessons: [
+              {
+                id: "L11-C5-B15",
+                name: "Bài 15: Giới hạn của dãy số",
+                simulations: [
+                  /* [SLOT: L11-C5-B15] */
+                ]
+              },
+              {
+                id: "L11-C5-B16",
+                name: "Bài 16: Giới hạn của hàm số",
+                simulations: [
+                  /* [SLOT: L11-C5-B16] */
+                ]
+              },
+              {
+                id: "L11-C5-B17",
+                name: "Bài 17: Hàm số liên tục",
+                simulations: [
+                  /* [SLOT: L11-C5-B17] */
+                ]
+              }
+            ]
+          },
+          {
+            volume: 2,
+            title: "Chương VI: Hàm số mũ và hàm số lôgarit",
+            lessons: [
+              {
+                id: "L11-C6-B18",
+                name: "Bài 18: Lũy thừa với số mũ thực",
+                simulations: [
+                  /* [SLOT: L11-C6-B18] */
+                ]
+              },
+              {
+                id: "L11-C6-B19",
+                name: "Bài 19: Lôgarit",
+                simulations: [
+                  /* [SLOT: L11-C6-B19] */
+                ]
+              },
+              {
+                id: "L11-C6-B20",
+                name: "Bài 20: Hàm số mũ và hàm số lôgarit",
+                simulations: [
+                  /* [SLOT: L11-C6-B20] */
+                ]
+              },
+              {
+                id: "L11-C6-B21",
+                name: "Bài 21: Phương trình, bất phương trình mũ và lôgarit",
+                simulations: [
+                  /* [SLOT: L11-C6-B21] */
+                ]
+              }
+            ]
+          },
+          {
+            volume: 2,
+            title: "Chương VII: Quan hệ vuông góc trong không gian",
+            lessons: [
+              {
+                id: "L11-C7-B22",
+                name: "Bài 22: Hai đường thẳng vuông góc",
+                simulations: [
+                  /* [SLOT: L11-C7-B22] */
+                ]
+              },
+              {
+                id: "L11-C7-B23",
+                name: "Bài 23: Đường thẳng vuông góc với mặt phẳng",
+                simulations: [
+                  /* [SLOT: L11-C7-B23] */
+                ]
+              },
+              {
+                id: "L11-C7-B24",
+                name: "Bài 24: Phép chiếu vuông góc. Góc giữa đường thẳng và mặt phẳng",
+                simulations: [
+                  /* [SLOT: L11-C7-B24] */
+                ]
+              },
+              {
+                id: "L11-C7-B25",
+                name: "Bài 25: Hai mặt phẳng vuông góc",
+                simulations: [
+                  /* [SLOT: L11-C7-B25] */
+                ]
+              },
+              {
+                id: "L11-C7-B26",
+                name: "Bài 26: Khoảng cách",
+                simulations: [
+                  /* [SLOT: L11-C7-B26] */
+                ]
+              },
+              {
+                id: "L11-C7-B27",
+                name: "Bài 27: Thể tích",
+                simulations: [
+                  /* [SLOT: L11-C7-B27] */
+                ]
+              }
+            ]
+          },
+          {
+            volume: 2,
+            title: "Chương VIII: Các quy tắc tính xác suất",
+            lessons: [
+              {
+                id: "L11-C8-B28",
+                name: "Bài 28: Biến cố hợp, biến cố giao, biến cố độc lập",
+                simulations: [
+                  /* [SLOT: L11-C8-B28] */
+                ]
+              },
+              {
+                id: "L11-C8-B29",
+                name: "Bài 29: Công thức cộng xác suất",
+                simulations: [
+                  /* [SLOT: L11-C8-B29] */
+                ]
+              },
+              {
+                id: "L11-C8-B30",
+                name: "Bài 30: Công thức nhân xác suất cho hai biến cố độc lập",
+                simulations: [
+                  /* [SLOT: L11-C8-B30] */
+                ]
+              }
+            ]
+          },
+          {
+            volume: 2,
+            title: "Chương IX: Đạo hàm",
+            lessons: [
+              {
+                id: "L11-C9-B31",
+                name: "Bài 31: Định nghĩa và ý nghĩa của đạo hàm",
+                simulations: [
+                  /* [SLOT: L11-C9-B31] */
+                ]
+              },
+              {
+                id: "L11-C9-B32",
+                name: "Bài 32: Các quy tắc tính đạo hàm",
+                simulations: [
+                  /* [SLOT: L11-C9-B32] */
+                ]
+              },
+              {
+                id: "L11-C9-B33",
+                name: "Bài 33: Đạo hàm cấp hai",
+                simulations: [
+                  /* [SLOT: L11-C9-B33] */
+                ]
+              }
+            ]
+          }
+        ]
+      },
+
+      // ==================== TOÁN 12 ====================
+      {
+        grade: 12,
+        title: "Toán 12",
+        chapters: [
+          {
+            volume: 1,
+            title: "Chương I: Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số",
+            lessons: [
+              {
+                id: "L12-C1-B1",
+                name: "Bài 1: Tính đơn điệu và cực trị của hàm số",
+                simulations: [
+                  /* [SLOT: L12-C1-B1] */
+                ]
+              },
+              {
+                id: "L12-C1-B2",
+                name: "Bài 2: Giá trị lớn nhất và giá trị nhỏ nhất của hàm số",
+                simulations: [
+                  /* [SLOT: L12-C1-B2] */
+                ]
+              },
+              {
+                id: "L12-C1-B3",
+                name: "Bài 3: Đường tiệm cận của đồ thị hàm số",
+                simulations: [
+                  /* [SLOT: L12-C1-B3] */
+                ]
+              },
+              {
+                id: "L12-C1-B4",
+                name: "Bài 4: Khảo sát sự biến thiên và vẽ đồ thị của hàm số",
+                simulations: [
+                  // [VÍ DỤ MẪU - CÓ THỂ XÓA HOẶC THAY BẰNG FILE CỦA BẠN]
+                  {
+                    title: "Khảo sát đồ thị hàm bậc 3 & phân thức (Ví dụ mẫu)",
+                    url: "https://www.desmos.com/calculator?embed",
+                    desc: "Ví dụ minh họa cho Bài 4 Lớp 12. Nhấn 'Xem nhanh' để thử iframe trực tiếp hoặc xóa khi bạn đã có mô phỏng riêng.",
+                    tag: "Tương tác"
+                  }
+                  /* [SLOT: L12-C1-B4] */
+                ]
+              },
+              {
+                id: "L12-C1-B5",
+                name: "Bài 5: Ứng dụng đạo hàm để giải quyết một số vấn đề liên quan đến thực tiễn",
+                simulations: [
+                  /* [SLOT: L12-C1-B5] */
+                ]
+              }
+            ]
+          },
+          {
+            volume: 1,
+            title: "Chương II: Vectơ và hệ trục tọa độ trong không gian",
+            lessons: [
+              {
+                id: "L12-C2-B6",
+                name: "Bài 6: Vectơ trong không gian",
+                simulations: [
+                  /* [SLOT: L12-C2-B6] */
+                ]
+              },
+              {
+                id: "L12-C2-B7",
+                name: "Bài 7: Hệ trục tọa độ trong không gian",
+                simulations: [
+                  /* [SLOT: L12-C2-B7] */
+                ]
+              },
+              {
+                id: "L12-C2-B8",
+                name: "Bài 8: Biểu thức tọa độ của các phép toán vectơ",
+                simulations: [
+                  /* [SLOT: L12-C2-B8] */
+                ]
+              }
+            ]
+          },
+          {
+            volume: 1,
+            title: "Chương III: Các số đặc trưng đo mức độ phân tán của mẫu số liệu ghép nhóm",
+            lessons: [
+              {
+                id: "L12-C3-B9",
+                name: "Bài 9: Khoảng biến thiên và khoảng tứ phân vị",
+                simulations: [
+                  /* [SLOT: L12-C3-B9] */
+                ]
+              },
+              {
+                id: "L12-C3-B10",
+                name: "Bài 10: Phương sai và độ lệch chuẩn",
+                simulations: [
+                  /* [SLOT: L12-C3-B10] */
+                ]
+              }
+            ]
+          },
+          {
+            volume: 2,
+            title: "Chương IV: Nguyên hàm và tích phân",
+            lessons: [
+              {
+                id: "L12-C4-B11",
+                name: "Bài 11: Nguyên hàm",
+                simulations: [
+                  /* [SLOT: L12-C4-B11] */
+                ]
+              },
+              {
+                id: "L12-C4-B12",
+                name: "Bài 12: Tích phân",
+                simulations: [
+                  /* [SLOT: L12-C4-B12] */
+                ]
+              },
+              {
+                id: "L12-C4-B13",
+                name: "Bài 13: Ứng dụng hình học của tích phân",
+                simulations: [
+                  /* [SLOT: L12-C4-B13] */
+                ]
+              }
+            ]
+          },
+          {
+            volume: 2,
+            title: "Chương V: Phương pháp tọa độ trong không gian",
+            lessons: [
+              {
+                id: "L12-C5-B14",
+                name: "Bài 14: Phương trình mặt phẳng",
+                simulations: [
+                  /* [SLOT: L12-C5-B14] */
+                ]
+              },
+              {
+                id: "L12-C5-B15",
+                name: "Bài 15: Phương trình đường thẳng trong không gian",
+                simulations: [
+                  /* [SLOT: L12-C5-B15] */
+                ]
+              },
+              {
+                id: "L12-C5-B16",
+                name: "Bài 16: Công thức tính góc trong không gian",
+                simulations: [
+                  /* [SLOT: L12-C5-B16] */
+                ]
+              },
+              {
+                id: "L12-C5-B17",
+                name: "Bài 17: Phương trình mặt cầu",
+                simulations: [
+                  /* [SLOT: L12-C5-B17] */
+                ]
+              }
+            ]
+          },
+          {
+            volume: 2,
+            title: "Chương VI: Xác suất có điều kiện",
+            lessons: [
+              {
+                id: "L12-C6-B18",
+                name: "Bài 18: Xác suất có điều kiện",
+                simulations: [
+                  /* [SLOT: L12-C6-B18] */
+                ]
+              },
+              {
+                id: "L12-C6-B19",
+                name: "Bài 19: Công thức xác suất toàn phần và công thức Bayes",
+                simulations: [
+                  /* [SLOT: L12-C6-B19] */
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ];
+  </script>
+</body>
+</html>
