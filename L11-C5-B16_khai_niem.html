@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mô Phỏng Trực Quan: 4 Tình Huống Giới Hạn Hàm Số</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Nunito -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+    <!-- KaTeX for crisp math formulas -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #E8FAFC;
+            color: #1E293B;
+            overflow-x: hidden;
+        }
+        .font-display {
+            font-family: 'Nunito', sans-serif;
+        }
+        /* Custom Range Slider */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 24px;
+            width: 24px;
+            border-radius: 50%;
+            background: #0284C7;
+            cursor: pointer;
+            margin-top: -9px;
+            box-shadow: 0 3px 8px rgba(2, 132, 199, 0.45);
+            border: 3px solid #ffffff;
+            transition: transform 0.12s;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 7px;
+            cursor: pointer;
+            background: #BAE6FD;
+            border-radius: 999px;
+        }
+        /* Wind trail animation */
+        @keyframes dashWind {
+            to {
+                stroke-dashoffset: -60;
+            }
+        }
+        .wind-line {
+            stroke-dasharray: 18 12;
+            animation: dashWind 0.5s linear infinite;
+        }
+        .wind-line-fast {
+            stroke-dasharray: 26 10;
+            animation: dashWind 0.22s linear infinite;
+        }
+        /* Gentle floating bobbing */
+        @keyframes floatBob {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .bobbing {
+            animation: floatBob 2.2s ease-in-out infinite;
+        }
+        @keyframes pulseRing {
+            0% { transform: scale(0.95); opacity: 0.7; }
+            70% { transform: scale(1.18); opacity: 0; }
+            100% { transform: scale(1.18); opacity: 0; }
+        }
+        .target-pulse {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: pulseRing 2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-sky-200">
+
+    <!-- TOP COMPACT NAVIGATION BAR -->
+    <header class="bg-white/90 backdrop-blur-md border-b border-sky-200 sticky top-0 z-30 shadow-sm">
+        <div class="w-full px-3 sm:px-6 py-2.5 flex flex-col lg:flex-row items-center justify-between gap-2.5">
+            <!-- Lesson Badge & Title -->
+            <div class="flex items-center gap-2.5 w-full lg:w-auto justify-between lg:justify-start">
+                <div class="flex items-center gap-2.5">
+                    <div class="bg-[#E6E37E] text-slate-900 font-display font-black text-lg px-2.5 py-1 rounded-xl shadow-sm border border-yellow-400/60">
+                        01
+                    </div>
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-sky-600 block leading-none">Giải Tích 11 • Các Khái Niệm</span>
+                        <h1 class="text-base sm:text-lg font-display font-extrabold text-[#365B7A] leading-tight">
+                            MÔ PHỎNG 4 TÌNH HUỐNG GIỚI HẠN HÀM SỐ
+                        </h1>
+                    </div>
+                </div>
+                <!-- Compact Formula Pill on Mobile/Tablet -->
+                <div id="limit-formula-mobile" class="lg:hidden bg-indigo-50 px-3 py-1 rounded-xl border border-indigo-200 text-sm font-bold text-indigo-900"></div>
+            </div>
+
+            <!-- 4 SCENARIO TABS -->
+            <nav class="grid grid-cols-2 sm:flex gap-1.5 w-full lg:w-auto" id="scenario-tabs">
+                <button onclick="selectScenario(0)" id="tab-0" class="tab-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 border">
+                    <span class="w-5 h-5 rounded-full bg-white/30 flex items-center justify-center text-xs shrink-0">1</span>
+                    <span>Hữu hạn tại 1 điểm</span>
+                </button>
+                <button onclick="selectScenario(1)" id="tab-1" class="tab-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 border">
+                    <span class="w-5 h-5 rounded-full bg-white/30 flex items-center justify-center text-xs shrink-0">2</span>
+                    <span>Hữu hạn tại vô cực</span>
+                </button>
+                <button onclick="selectScenario(2)" id="tab-2" class="tab-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 border">
+                    <span class="w-5 h-5 rounded-full bg-white/30 flex items-center justify-center text-xs shrink-0">3</span>
+                    <span>Vô cực tại 1 điểm</span>
+                </button>
+                <button onclick="selectScenario(3)" id="tab-3" class="tab-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 border">
+                    <span class="w-5 h-5 rounded-full bg-white/30 flex items-center justify-center text-xs shrink-0">4</span>
+                    <span>Vô cực tại vô cực</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- FULL-WIDTH ANIMATION STAGE (100% SCREEN WIDTH, NO GRAPH) -->
+    <main class="w-full flex-grow flex flex-col relative">
+
+        <!-- FLOATING FORMULA & SCENARIO HEADER OVERLAY -->
+        <div class="w-full px-3 sm:px-6 pt-3 pb-1 flex flex-col md:flex-row items-start md:items-center justify-between gap-2 z-10">
+            <div class="bg-white/85 backdrop-blur-sm px-4 py-2 rounded-2xl border border-sky-200/80 shadow-sm flex flex-wrap items-center gap-2.5">
+                <span id="badge-scenario" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-sky-600 text-white">Tình huống 1</span>
+                <h2 id="scenario-title" class="text-sm sm:text-base font-display font-extrabold text-slate-800">
+                    Giới hạn hữu hạn của hàm số tại một điểm
+                </h2>
+                <span class="hidden sm:inline text-slate-300">|</span>
+                <p id="scenario-subtitle" class="text-xs sm:text-sm text-slate-600"></p>
+            </div>
+
+            <!-- Main Formula Badge (Desktop) -->
+            <div class="hidden lg:flex items-center gap-3 bg-white/95 backdrop-blur-sm px-5 py-2 rounded-2xl border-2 border-indigo-200 shadow-sm">
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-500">Công thức:</span>
+                <div id="limit-formula-display" class="text-lg font-bold text-indigo-950"></div>
+            </div>
+        </div>
+
+        <!-- FULL-WIDTH SVG STAGE -->
+        <div class="w-full flex-grow relative overflow-hidden select-none min-h-[400px] sm:min-h-[470px] lg:min-h-[510px] bg-gradient-to-b from-[#DCF7FC] via-[#EFFDFF] to-[#FFFDF4] border-y border-sky-200/80">
+
+            <!-- EDGE EXIT WARNING / INFINITY INDICATORS (OVERLAY HTML FOR CRISP READABILITY) -->
+            <div id="exit-banner-boy" class="hidden absolute top-4 right-4 sm:right-8 z-20 bg-amber-100/95 border-2 border-amber-400 text-amber-900 px-4 py-2 rounded-2xl shadow-lg flex items-center gap-2 animate-bounce">
+                <span class="text-lg">🚀</span>
+                <span class="text-xs sm:text-sm font-extrabold">f(x) đang tăng vút ra ngoài màn hình tới +∞!</span>
+            </div>
+
+            <div id="exit-banner-girl" class="hidden absolute bottom-6 right-4 sm:right-8 z-20 bg-rose-100/95 border-2 border-rose-400 text-rose-900 px-4 py-2 rounded-2xl shadow-lg flex items-center gap-2 animate-bounce">
+                <span class="text-lg">⚡</span>
+                <span class="text-xs sm:text-sm font-extrabold">x đang phóng vút ra ngoài màn hình tới +∞!</span>
+            </div>
+
+            <!-- WIDE SVG CANVAS (1400 x 520 viewBox for expansive horizontal travel & edge exits) -->
+            <svg id="story-svg" viewBox="0 0 1400 520" preserveAspectRatio="xMidYMid slice" class="w-full h-full absolute inset-0">
+                <defs>
+                    <linearGradient id="arrowGradGirl" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#E11D48"/>
+                        <stop offset="100%" stop-color="#FB7185"/>
+                    </linearGradient>
+                    <linearGradient id="arrowGradBoy" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#0284C7"/>
+                        <stop offset="100%" stop-color="#38BDF8"/>
+                    </linearGradient>
+                    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="130%">
+                        <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.14"/>
+                    </filter>
+                    <filter id="glowTarget" x="-30%" y="-30%" width="160%" height="160%">
+                        <feDropShadow dx="0" dy="0" stdDeviation="8" flood-color="#0284C7" flood-opacity="0.35"/>
+                    </filter>
+                </defs>
+
+                <!-- Decorative Clouds across full width -->
+                <g opacity="0.7" fill="#FFFFFF">
+                    <path d="M120,90 Q145,60 180,75 Q205,52 240,75 Q268,80 262,105 L110,105 Q95,95 120,90 Z"/>
+                    <path d="M580,65 Q610,35 645,50 Q675,28 710,52 Q738,58 730,82 L570,82 Q555,72 580,65 Z"/>
+                    <path d="M1060,85 Q1090,55 1130,70 Q1160,48 1195,72 Q1225,78 1218,102 L1050,102 Q1035,92 1060,85 Z"/>
+                    <path d="M350,235 Q375,212 405,224 Q425,208 452,226 Q472,230 466,248 L342,248 Q330,240 350,235 Z"/>
+                    <path d="M920,245 Q945,222 975,234 Q995,218 1022,236 Q1042,240 1036,258 L912,258 Q900,250 920,245 Z"/>
+                </g>
+
+                <!-- CENTER VERTICAL AXIS GUIDE (x = 700 is exact center of 1400px stage) -->
+                <g id="center-stage-guide">
+                    <line x1="700" y1="20" x2="700" y2="500" stroke="#94A3B8" stroke-width="2" stroke-dasharray="8 8" opacity="0.45"/>
+                    <rect x="635" y="12" width="130" height="24" rx="12" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.5"/>
+                    <text x="700" y="28" text-anchor="middle" font-size="11" font-weight="800" fill="#475569">TRUNG TÂM MÀN HÌNH</text>
+                </g>
+
+                <!-- ================= UPPER LANE: BOY WITH f(x) ================= -->
+                <!-- Horizontal Guide Lane for Boy -->
+                <line x1="0" y1="165" x2="1400" y2="165" stroke="#BAE6FD" stroke-width="3" stroke-dasharray="10 8"/>
+                <text x="28" y="152" font-size="13" font-weight="800" fill="#0369A1" opacity="0.8">HÀNH TRÌNH CỦA HÀM SỐ f(x) (BẠN NAM)</text>
+
+                <!-- FINITE TARGET FOR BOY AT CENTER (x = 700, y = 165) -->
+                <g id="boy-center-target" transform="translate(700, 165)">
+                    <!-- Pulsing Halo -->
+                    <circle cx="0" cy="0" r="36" fill="#38BDF8" opacity="0.25" class="target-pulse"/>
+                    <circle cx="0" cy="0" r="24" fill="#E0F2FE" stroke="#0284C7" stroke-width="3.5" filter="url(#glowTarget)"/>
+                    <circle cx="0" cy="0" r="7" fill="#0284C7"/>
+                    <!-- Prominent Target Sign above Center -->
+                    <g transform="translate(0, -64)" filter="url(#softShadow)">
+                        <rect x="-64" y="-24" width="128" height="44" rx="14" fill="#0284C7" stroke="#FFFFFF" stroke-width="3"/>
+                        <text id="boy-target-label" x="0" y="5" text-anchor="middle" font-family="Nunito, sans-serif" font-size="22" font-weight="900" fill="#FFFFFF">L = 4</text>
+                    </g>
+                    <text x="0" y="42" text-anchor="middle" font-size="12" font-weight="900" fill="#0369A1">ĐÍCH HỮU HẠN L</text>
+                </g>
+
+                <!-- INFINITY EXIT INDICATOR ON RIGHT/TOP EDGE FOR BOY -->
+                <g id="boy-infinity-edge" transform="translate(1345, 75)" opacity="0">
+                    <path d="M-45,25 L25,-25 M25,-25 L-5,-25 M25,-25 L25,5" fill="none" stroke="#0284C7" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <rect x="-85" y="18" width="110" height="34" rx="12" fill="#E0F2FE" stroke="#0284C7" stroke-width="2.5"/>
+                    <text x="-30" y="41" text-anchor="middle" font-family="Nunito, sans-serif" font-size="20" font-weight="900" fill="#0369A1">f(x) → +∞</text>
+                </g>
+
+                <!-- ================= LOWER LANE: GIRL WITH x ================= -->
+                <!-- Horizontal Guide Lane for Girl -->
+                <line x1="0" y1="415" x2="1400" y2="415" stroke="#FECDD3" stroke-width="3.5" stroke-dasharray="10 8"/>
+                <text x="28" y="442" font-size="13" font-weight="800" fill="#BE123C" opacity="0.8">HÀNH TRÌNH CỦA BIẾN SỐ x (BẠN NỮ)</text>
+
+                <!-- FINITE TARGET FOR GIRL AT CENTER (x = 700, y = 415) -->
+                <g id="girl-center-target" transform="translate(700, 415)">
+                    <!-- Pulsing Halo -->
+                    <circle cx="0" cy="0" r="36" fill="#FB7185" opacity="0.25" class="target-pulse"/>
+                    <circle cx="0" cy="0" r="24" fill="#FFE4E6" stroke="#E11D48" stroke-width="3.5"/>
+                    <circle cx="0" cy="0" r="7" fill="#E11D48"/>
+                    <!-- Prominent Target Sign below/above Center -->
+                    <g transform="translate(0, 56)" filter="url(#softShadow)">
+                        <rect x="-64" y="-22" width="128" height="42" rx="14" fill="#E11D48" stroke="#FFFFFF" stroke-width="3"/>
+                        <text id="girl-target-label" x="0" y="6" text-anchor="middle" font-family="Nunito, sans-serif" font-size="22" font-weight="900" fill="#FFFFFF">x₀ = 2</text>
+                    </g>
+                    <text x="0" y="-34" text-anchor="middle" font-size="12" font-weight="900" fill="#BE123C">ĐÍCH HỮU HẠN x₀</text>
+                </g>
+
+                <!-- INFINITY EXIT INDICATOR ON RIGHT EDGE FOR GIRL -->
+                <g id="girl-infinity-edge" transform="translate(1345, 415)" opacity="0">
+                    <path d="M-40,0 L30,0 M30,0 L8,-18 M30,0 L8,18" fill="none" stroke="#E11D48" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <rect x="-85" y="-56" width="110" height="34" rx="12" fill="#FFE4E6" stroke="#E11D48" stroke-width="2.5"/>
+                    <text x="-30" y="-33" text-anchor="middle" font-family="Nunito, sans-serif" font-size="20" font-weight="900" fill="#BE123C">x → +∞</text>
+                </g>
+
+                <!-- DASHED SYNCHRONIZATION TETHER CONNECTING GIRL (x) & BOY (f(x)) -->
+                <line id="sync-tether" x1="250" y1="360" x2="250" y2="165" stroke="#64748B" stroke-width="2.5" stroke-dasharray="7 7" opacity="0.6"/>
+                <g id="sync-badge" transform="translate(250, 265)">
+                    <rect x="-54" y="-14" width="108" height="28" rx="14" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" filter="url(#softShadow)"/>
+                    <text x="0" y="5" text-anchor="middle" font-size="12" font-weight="800" fill="#334155">Tương ứng f(x)</text>
+                </g>
+
+                <!-- ===================================================================== -->
+                <!-- LARGE HERO CHARACTER 1: GIRL HOLDING 'x' ON FLYING ARROW (SCALE 1.45) -->
+                <!-- ===================================================================== -->
+                <g id="girl-character" transform="translate(220, 360)">
+                    <g id="girl-scale-group" transform="scale(1.42)">
+                        <g class="bobbing">
+                            <!-- Expressive Wind Trails behind arrow -->
+                            <path id="girl-wind-1" d="M-155,14 Q-105,8 -55,16" fill="none" stroke="#FB7185" stroke-width="3" stroke-linecap="round" class="wind-line"/>
+                            <path id="girl-wind-2" d="M-175,25 Q-115,20 -58,25" fill="none" stroke="#E11D48" stroke-width="3.8" stroke-linecap="round" class="wind-line"/>
+                            <path id="girl-wind-3" d="M-145,36 Q-100,32 -52,34" fill="none" stroke="#FDA4AF" stroke-width="2.5" stroke-linecap="round" class="wind-line"/>
+
+                            <!-- Giant Flying Arrow Vehicle -->
+                            <g transform="rotate(-5)">
+                                <!-- Arrow Feathers -->
+                                <polygon points="-68,14 -45,22 -68,30 -58,22" fill="#9F1239"/>
+                                <!-- Arrow Shaft -->
+                                <rect x="-58" y="18" width="135" height="8" rx="4" fill="url(#arrowGradGirl)" stroke="#881337" stroke-width="1.2"/>
+                                <!-- Sharp Arrow Head -->
+                                <polygon points="98,22 68,8 75,22 68,36" fill="#E11D48" stroke="#881337" stroke-width="1.2"/>
+                            </g>
+
+                            <!-- Girl Character Illustration (Inspired by Textbook Drawing) -->
+                            <!-- Flowing Ponytail -->
+                            <path d="M-16,-28 Q-38,-32 -36,-10 Q-28,-15 -18,-19 Z" fill="#1E293B"/>
+                            <!-- Pleated Skirt -->
+                            <path d="M-14,-2 L12,-2 L20,21 L-22,21 Z" fill="#F43F5E" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round"/>
+                            <path d="M-6,4 L-8,20 M4,4 L6,20" stroke="#9F1239" stroke-width="1.5" stroke-linecap="round"/>
+
+                            <!-- Legs & Classic Shoes -->
+                            <path d="M-5,21 L-5,37 L7,37" fill="none" stroke="#FDE68A" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M5,21 L10,35 L22,35" fill="none" stroke="#FDE68A" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <!-- Socks & Shoes -->
+                            <ellipse cx="5" cy="38" rx="8.5" ry="4" fill="#1E293B"/>
+                            <ellipse cx="20" cy="36" rx="8.5" ry="4" fill="#1E293B"/>
+
+                            <!-- White Blouse with Dark Sailor Collar -->
+                            <path d="M-12,-21 L10,-21 L13,-1 L-14,-1 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
+                            <path d="M-8,-21 L0,-14 L8,-21 Z" fill="#1E293B"/>
+
+                            <!-- Head & Cheerful Face -->
+                            <circle cx="-2" cy="-32" r="13" fill="#FDE68A" stroke="#1E293B" stroke-width="1.8"/>
+                            <!-- Hair Bangs -->
+                            <path d="M-15,-33 Q-13,-46 2,-45 Q12,-43 11,-31 Q4,-38 -4,-35 Q-10,-38 -15,-33 Z" fill="#1E293B"/>
+                            <!-- Eyes, Blush & Smile -->
+                            <circle cx="4" cy="-32" r="1.7" fill="#1E293B"/>
+                            <circle cx="-3" cy="-32" r="1.5" fill="#1E293B"/>
+                            <path d="M1,-26 Q5,-23 8,-26" fill="none" stroke="#1E293B" stroke-width="1.6" stroke-linecap="round"/>
+                            <circle cx="6" cy="-28" r="2.3" fill="#FDA4AF" opacity="0.7"/>
+
+                            <!-- Front Arm Gripping the Arrow -->
+                            <path d="M5,-16 L22,7 L12,14" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M5,-16 L22,7 L12,14" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+                            <!-- Raised Arm Holding Giant 'x' -->
+                            <path d="M-10,-17 L-22,-40" fill="none" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round"/>
+                            <path d="M-10,-17 L-22,-40" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linecap="round"/>
+
+                            <!-- GIANT 3D 'x' SIGN HELD HIGH -->
+                            <g transform="translate(-26, -62) rotate(-12)" filter="url(#softShadow)">
+                                <rect x="-22" y="-22" width="44" height="44" rx="12" fill="#FFF1F2" stroke="#E11D48" stroke-width="3"/>
+                                <text x="0" y="11" text-anchor="middle" font-family="Nunito, sans-serif" font-size="32" font-weight="900" fill="#BE123C">x</text>
+                            </g>
+
+                            <!-- Live Value Tag attached to Girl -->
+                            <g transform="translate(8, 56)">
+                                <rect x="-48" y="-13" width="96" height="26" rx="13" fill="#E11D48" stroke="#FFFFFF" stroke-width="1.8"/>
+                                <text id="girl-live-val" x="0" y="5" text-anchor="middle" font-size="13" font-weight="900" fill="#FFFFFF">x = 0.00</text>
+                            </g>
+                        </g>
+                    </g>
+                </g>
+
+                <!-- ===================================================================== -->
+                <!-- LARGE HERO CHARACTER 2: BOY HOLDING 'f(x)' ON FLYING ARROW (SCALE 1.45) -->
+                <!-- ===================================================================== -->
+                <g id="boy-character" transform="translate(220, 145)">
+                    <g id="boy-scale-group" transform="scale(1.42)">
+                        <g id="boy-tilt-group" class="bobbing">
+                            <!-- Expressive Wind Trails behind arrow -->
+                            <path id="boy-wind-1" d="M-155,14 Q-105,8 -55,16" fill="none" stroke="#38BDF8" stroke-width="3" stroke-linecap="round" class="wind-line"/>
+                            <path id="boy-wind-2" d="M-175,25 Q-115,20 -58,25" fill="none" stroke="#0284C7" stroke-width="3.8" stroke-linecap="round" class="wind-line"/>
+                            <path id="boy-wind-3" d="M-145,36 Q-100,32 -52,34" fill="none" stroke="#7DD3FC" stroke-width="2.5" stroke-linecap="round" class="wind-line"/>
+
+                            <!-- Giant Flying Arrow Vehicle -->
+                            <g transform="rotate(-4)">
+                                <polygon points="-68,14 -45,22 -68,30 -58,22" fill="#075985"/>
+                                <rect x="-58" y="18" width="138" height="8" rx="4" fill="url(#arrowGradBoy)" stroke="#0C4A6E" stroke-width="1.2"/>
+                                <polygon points="102,22 72,8 79,22 72,36" fill="#0284C7" stroke="#0C4A6E" stroke-width="1.2"/>
+                            </g>
+
+                            <!-- Boy Character Illustration (Inspired by Textbook Drawing) -->
+                            <!-- Trousers & Shoes -->
+                            <path d="M-9,0 L-14,28 L2,33" fill="none" stroke="#334155" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M3,0 L14,26 L28,26" fill="none" stroke="#1E293B" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+                            <ellipse cx="4" cy="34" rx="8.5" ry="4" fill="#0F172A"/>
+                            <ellipse cx="30" cy="26" rx="8.5" ry="4" fill="#0F172A"/>
+
+                            <!-- White Shirt with Dark Collar -->
+                            <path d="M-13,-23 L11,-23 L13,1 L-14,1 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
+                            <path d="M-8,-23 L0,-15 L8,-23 Z" fill="#1E293B"/>
+
+                            <!-- Head & Confident Face -->
+                            <circle cx="0" cy="-34" r="13" fill="#FDE68A" stroke="#1E293B" stroke-width="1.8"/>
+                            <!-- Neat Boy Hair -->
+                            <path d="M-13,-35 Q-12,-49 3,-48 Q14,-46 13,-34 Q6,-40 -2,-39 Q-8,-40 -13,-35 Z" fill="#1E293B"/>
+                            <!-- Eyes & Smile -->
+                            <circle cx="6" cy="-34" r="1.7" fill="#1E293B"/>
+                            <circle cx="-1" cy="-34" r="1.5" fill="#1E293B"/>
+                            <path d="M3,-28 Q7,-25 10,-28" fill="none" stroke="#1E293B" stroke-width="1.6" stroke-linecap="round"/>
+
+                            <!-- Front Arm Gripping Arrow -->
+                            <path d="M6,-17 L24,6 L14,13" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M6,-17 L24,6 L14,13" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+                            <!-- Raised Arm Holding Giant 'f(x)' -->
+                            <path d="M-11,-18 L-25,-42" fill="none" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round"/>
+                            <path d="M-11,-18 L-25,-42" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linecap="round"/>
+
+                            <!-- GIANT 3D 'f(x)' SIGN HELD HIGH -->
+                            <g transform="translate(-32, -64) rotate(-10)" filter="url(#softShadow)">
+                                <rect x="-32" y="-21" width="64" height="42" rx="12" fill="#E0F2FE" stroke="#0284C7" stroke-width="3"/>
+                                <text x="0" y="9" text-anchor="middle" font-family="Nunito, sans-serif" font-size="26" font-weight="900" fill="#0369A1">f(x)</text>
+                            </g>
+
+                            <!-- Live Value Tag attached to Boy -->
+                            <g transform="translate(14, 54)">
+                                <rect x="-56" y="-13" width="112" height="26" rx="13" fill="#0284C7" stroke="#FFFFFF" stroke-width="1.8"/>
+                                <text id="boy-live-val" x="0" y="5" text-anchor="middle" font-size="13" font-weight="900" fill="#FFFFFF">f(x) = 2.00</text>
+                            </g>
+                        </g>
+                    </g>
+                </g>
+            </svg>
+        </div>
+    </main>
+
+    <!-- COMPACT BOTTOM CONTROL BAR -->
+    <footer class="bg-white border-t border-sky-200 px-3 sm:px-6 py-3 shadow-[0_-4px_12px_rgba(15,23,42,0.04)] z-20">
+        <div class="w-full max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-3">
+
+            <!-- Playback Controls -->
+            <div class="flex items-center gap-2 w-full lg:w-auto justify-between lg:justify-start">
+                <div class="flex items-center gap-2">
+                    <button id="btn-play" onclick="togglePlay()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 active:scale-95 text-white font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-sm transition-all">
+                        <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+                        <span>Chạy tự động</span>
+                    </button>
+                    <button onclick="resetSimulation()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold text-xs sm:text-sm flex items-center gap-1.5 transition-all">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        <span>Làm lại</span>
+                    </button>
+                </div>
+
+                <!-- Live Numeric Telemetry Pills -->
+                <div class="flex items-center gap-2">
+                    <div class="bg-rose-50 border border-rose-200 px-3 py-1.5 rounded-xl text-center">
+                        <span class="text-[10px] font-bold uppercase text-rose-500 block leading-none">Giá trị x</span>
+                        <span id="metric-x" class="text-sm sm:text-base font-display font-black text-rose-700">0.000</span>
+                    </div>
+                    <div class="bg-sky-50 border border-sky-200 px-3 py-1.5 rounded-xl text-center">
+                        <span class="text-[10px] font-bold uppercase text-sky-500 block leading-none">Giá trị f(x)</span>
+                        <span id="metric-fx" class="text-sm sm:text-base font-display font-black text-sky-700">2.000</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Progress Slider -->
+            <div class="w-full lg:w-5/12 bg-slate-50 px-4 py-2 rounded-xl border border-slate-200/80">
+                <div class="flex justify-between text-[11px] font-bold text-slate-500 mb-1">
+                    <span id="slider-start-label">Xuất phát: t = 0%</span>
+                    <span class="text-sky-700">Kéo thanh trượt điều khiển hành trình</span>
+                    <span id="slider-end-label">Đích: t = 100%</span>
+                </div>
+                <input type="range" id="progress-slider" min="0" max="1000" value="0" class="w-full" oninput="onSliderInput(this.value)">
+            </div>
+
+            <!-- Pedagogical Explanation Summary -->
+            <div class="w-full lg:w-4/12 bg-amber-50/90 border border-amber-200/80 px-3.5 py-2 rounded-xl flex items-center gap-2.5">
+                <i data-lucide="lightbulb" class="w-5 h-5 text-amber-600 shrink-0"></i>
+                <p id="explanation-text" class="text-xs text-amber-950 leading-snug font-medium">
+                    <!-- Dynamic explanation -->
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- SIMULATION LOGIC -->
+    <script>
+        lucide.createIcons();
+
+        // 4 Scenarios Configuration
+        // Stage viewBox is 1400 x 520. Center X = 700. Right Edge Exit = 1560 (completely outside screen).
+        const SCENARIOS = [
+            {
+                id: 0,
+                badge: "Tình huống 1",
+                title: "Giới hạn hữu hạn của hàm số tại một điểm",
+                limitTex: "\\lim_{x \\to 2} (x + 2) = 4",
+                subtitleHtml: "Xét $f(x) = x + 2$ khi $x$ tiến dần tới $x_0 = 2$ (ở giữa màn hình).",
+                girlFinite: true,
+                boyFinite: true,
+                girlTargetLabel: "x₀ = 2",
+                boyTargetLabel: "L = 4",
+                sliderStart: "Xuất phát: x = 0.0",
+                sliderEnd: "Dừng tại giữa: x → 2",
+                // x moves from 0 to 1.999 -> Girl stops right at Center X = 700
+                getX: (t) => 2 * (1 - Math.pow(1 - t, 1.35)),
+                getFX: (x) => x + 2,
+                getExplanation: (x, fx) => `Bạn nữ (<b>x = ${x.toFixed(2)}</b>) tiến lại gần mốc <b>x₀ = 2</b> ở giữa màn hình, kéo theo bạn nam (<b>f(x) = ${fx.toFixed(2)}</b>) cũng tiến sát và dừng ngay mốc <b>L = 4</b> ở trung tâm.`
+            },
+            {
+                id: 1,
+                badge: "Tình huống 2",
+                title: "Giới hạn hữu hạn của hàm số tại vô cực",
+                limitTex: "\\lim_{x \\to +\\infty} \\left(4 + \\frac{3}{x}\\right) = 4",
+                subtitleHtml: "Xét $f(x) = 4 + \\frac{3}{x}$ khi $x \\to +\\infty$ (bay ra ngoài màn hình).",
+                girlFinite: false,
+                boyFinite: true,
+                girlTargetLabel: "",
+                boyTargetLabel: "L = 4",
+                sliderStart: "Xuất phát: x = 1.0",
+                sliderEnd: "Bay ra ngoài: x → +∞",
+                // x increases from 1 up to 120 -> Girl flies all the way off the right edge!
+                getX: (t) => 1 + Math.pow(t, 1.8) * 119,
+                getFX: (x) => 4 + 3 / x,
+                getExplanation: (x, fx) => `Bạn nữ (<b>x = ${x.toFixed(1)}</b>) tăng tốc bay vút xuyên qua và <b>ra ngoài mép màn hình (+∞)</b>, trong khi bạn nam (<b>f(x) = ${fx.toFixed(3)}</b>) lại tiến sát và dừng ngay mốc <b>L = 4</b> ở giữa màn hình!`
+            },
+            {
+                id: 2,
+                badge: "Tình huống 3",
+                title: "Giới hạn vô cực của hàm số tại một điểm",
+                limitTex: "\\lim_{x \\to 2^-} \\frac{1}{2 - x} = +\\infty",
+                subtitleHtml: "Xét $f(x) = \\frac{1}{2 - x}$ khi $x \\to 2^-$ (ở giữa màn hình).",
+                girlFinite: true,
+                boyFinite: false,
+                girlTargetLabel: "x₀ = 2⁻",
+                boyTargetLabel: "",
+                sliderStart: "Xuất phát: x = 0.50",
+                sliderEnd: "x → 2⁻ (f(x) → +∞)",
+                // x approaches 2 from the left: 0.5 -> 1.985 -> Girl stops at Center X = 700, Boy rockets off screen!
+                getX: (t) => 0.5 + 1.485 * Math.pow(t, 0.9),
+                getFX: (x) => 1 / (2 - x),
+                getExplanation: (x, fx) => `Bạn nữ (<b>x = ${x.toFixed(3)}</b>) tiến sát mốc <b>x₀ = 2</b> ở giữa màn hình, làm mẫu số (2 - x) cực nhỏ khiến bạn nam (<b>f(x) = ${fx.toFixed(1)}</b>) bẻ lái bay vút <b>ra ngoài màn hình tới +∞</b>!`
+            },
+            {
+                id: 3,
+                badge: "Tình huống 4",
+                title: "Giới hạn vô cực của hàm số tại vô cực",
+                limitTex: "\\lim_{x \\to +\\infty} x^2 = +\\infty",
+                subtitleHtml: "Xét $f(x) = x^2$ khi $x \\to +\\infty$ (cả hai cùng bay ra ngoài màn hình).",
+                girlFinite: false,
+                boyFinite: false,
+                girlTargetLabel: "",
+                boyTargetLabel: "",
+                sliderStart: "Xuất phát: x = 1.0",
+                sliderEnd: "Cả hai cùng bay ra +∞",
+                // x goes from 1 to 25, f(x) goes from 1 to 625 -> Both fly off the right/top edge!
+                getX: (t) => 1 + t * 24,
+                getFX: (x) => x * x,
+                getExplanation: (x, fx) => `Cả hai cùng bứt tốc! Bạn nữ (<b>x = ${x.toFixed(1)}</b>) lao vút <b>ra ngoài mép màn hình (+∞)</b>, kéo theo bạn nam (<b>f(x) = ${fx.toFixed(1)}</b>) cũng tăng vọt và bay biến <b>ra ngoài màn hình tới +∞</b>!`
+            }
+        ];
+
+        let currentScenarioIdx = 0;
+        let progress = 0.0;
+        let isPlaying = false;
+        let animFrameId = null;
+        let lastTimestamp = 0;
+
+        const sliderEl = document.getElementById('progress-slider');
+
+        function renderMathElements() {
+            if (window.renderMathInElement) {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        { left: "$$", right: "$$", display: true },
+                        { left: "$", right: "$", display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        function selectScenario(idx) {
+            currentScenarioIdx = idx;
+            const sc = SCENARIOS[idx];
+
+            // Update Tabs UI
+            document.querySelectorAll('.tab-btn').forEach((btn, i) => {
+                if (i === idx) {
+                    btn.className = "tab-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 border bg-sky-600 text-white border-sky-700 shadow-sm";
+                } else {
+                    btn.className = "tab-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 border bg-white hover:bg-sky-50 text-slate-700 border-sky-200";
+                }
+            });
+
+            // Update Texts & Formulas
+            document.getElementById('badge-scenario').textContent = sc.badge;
+            document.getElementById('scenario-title').textContent = sc.title;
+            document.getElementById('scenario-subtitle').innerHTML = sc.subtitleHtml;
+            document.getElementById('slider-start-label').textContent = sc.sliderStart;
+            document.getElementById('slider-end-label').textContent = sc.sliderEnd;
+
+            // Render KaTeX formulas (Desktop & Mobile)
+            if (window.katex) {
+                katex.render(sc.limitTex, document.getElementById('limit-formula-display'), { throwOnError: false });
+                katex.render(sc.limitTex, document.getElementById('limit-formula-mobile'), { throwOnError: false });
+            }
+
+            // Configure Center Target Markers vs Infinity Edge Arrows
+            const girlCenterTarget = document.getElementById('girl-center-target');
+            const boyCenterTarget = document.getElementById('boy-center-target');
+            const girlInfEdge = document.getElementById('girl-infinity-edge');
+            const boyInfEdge = document.getElementById('boy-infinity-edge');
+
+            if (sc.girlFinite) {
+                girlCenterTarget.style.display = 'block';
+                document.getElementById('girl-target-label').textContent = sc.girlTargetLabel;
+                girlInfEdge.setAttribute('opacity', '0');
+            } else {
+                girlCenterTarget.style.display = 'none';
+                girlInfEdge.setAttribute('opacity', '1');
+            }
+
+            if (sc.boyFinite) {
+                boyCenterTarget.style.display = 'block';
+                document.getElementById('boy-target-label').textContent = sc.boyTargetLabel;
+                boyInfEdge.setAttribute('opacity', '0');
+            } else {
+                boyCenterTarget.style.display = 'none';
+                boyInfEdge.setAttribute('opacity', '1');
+            }
+
+            renderMathElements();
+
+            // Start smoothly from beginning
+            progress = 0.02;
+            sliderEl.value = 20;
+            updateSimulation();
+
+            if (!isPlaying) {
+                togglePlay();
+            }
+        }
+
+        function togglePlay() {
+            isPlaying = !isPlaying;
+            updatePlayButtonUI();
+            if (isPlaying) {
+                if (progress >= 0.995) {
+                    progress = 0.0;
+                }
+                lastTimestamp = performance.now();
+                animFrameId = requestAnimationFrame(animationLoop);
+            } else {
+                cancelAnimationFrame(animFrameId);
+            }
+        }
+
+        function updatePlayButtonUI() {
+            const btn = document.getElementById('btn-play');
+            if (isPlaying) {
+                btn.classList.remove('bg-sky-600', 'hover:bg-sky-700');
+                btn.classList.add('bg-amber-600', 'hover:bg-amber-700');
+                btn.innerHTML = `<i data-lucide="pause" class="w-4 h-4 fill-current"></i><span>Tạm dừng</span>`;
+            } else {
+                btn.classList.remove('bg-amber-600', 'hover:bg-amber-700');
+                btn.classList.add('bg-sky-600', 'hover:bg-sky-700');
+                btn.innerHTML = `<i data-lucide="play" class="w-4 h-4 fill-current"></i><span>Chạy tự động</span>`;
+            }
+            lucide.createIcons();
+        }
+
+        function resetSimulation() {
+            isPlaying = false;
+            cancelAnimationFrame(animFrameId);
+            updatePlayButtonUI();
+            progress = 0.0;
+            sliderEl.value = 0;
+            updateSimulation();
+        }
+
+        function onSliderInput(val) {
+            if (isPlaying) {
+                isPlaying = false;
+                cancelAnimationFrame(animFrameId);
+                updatePlayButtonUI();
+            }
+            progress = parseFloat(val) / 1000;
+            updateSimulation();
+        }
+
+        function animationLoop(timestamp) {
+            if (!isPlaying) return;
+            const dt = (timestamp - lastTimestamp) / 1000;
+            lastTimestamp = timestamp;
+
+            // Smooth 6.2-second full journey
+            progress += dt * 0.16;
+            if (progress >= 1) {
+                progress = 1;
+                isPlaying = false;
+                updatePlayButtonUI();
+            }
+            sliderEl.value = Math.round(progress * 1000);
+            updateSimulation();
+
+            if (isPlaying) {
+                animFrameId = requestAnimationFrame(animationLoop);
+            }
+        }
+
+        function updateSimulation() {
+            const sc = SCENARIOS[currentScenarioIdx];
+            const t = progress;
+            const x = sc.getX(t);
+            const fx = sc.getFX(x);
+
+            // 1. Update Live Numeric Metrics
+            document.getElementById('metric-x').textContent = x >= 100 ? x.toFixed(1) : x.toFixed(3);
+            document.getElementById('metric-fx').textContent = fx >= 100 ? fx.toFixed(1) : fx.toFixed(3);
+
+            // 2. Update Pedagogical Explanation
+            document.getElementById('explanation-text').innerHTML = sc.getExplanation(x, fx);
+
+            // 3. Calculate SVG Coordinates (ViewBox 1400 x 520, Center X = 700)
+            // Start X = 170.
+            // If finite: approaches Center X = 700 (stops right next to the center target marker at X = 635..700).
+            // If infinite (+∞): accelerates past center X = 700 all the way out to X = 1580 (completely off the right screen edge!).
+            let girlX = 170;
+            let girlY = 395;
+            if (sc.girlFinite) {
+                // Smooth deceleration right into the center target (X = 640 so arrow tip touches center X = 700)
+                const easeOut = 1 - Math.pow(1 - t, 1.6);
+                girlX = 170 + easeOut * 465; // ends at 635 (arrow tip at ~700 center)
+            } else {
+                // Accelerates across the whole screen and exits beyond right edge (1400+)
+                const accel = Math.pow(t, 1.45);
+                girlX = 170 + accel * 1420; // goes from 170 to 1590 (off-screen!)
+            }
+
+            let boyX = 170;
+            let boyY = 165;
+            let boyTilt = 0;
+
+            if (sc.boyFinite) {
+                // Approaches Center X = 635 (arrow tip at 700) and settles smoothly onto L = 4 height (Y = 165)
+                const easeOut = 1 - Math.pow(1 - t, 1.6);
+                boyX = 170 + easeOut * 465;
+                if (currentScenarioIdx === 0) {
+                    // Rises slightly from Y = 225 to Y = 165
+                    boyY = 225 - easeOut * 60;
+                    boyTilt = -6 * (1 - easeOut);
+                } else {
+                    // Scenario 2: descends from Y = 105 down to Y = 165
+                    boyY = 105 + easeOut * 60;
+                    boyTilt = 6 * (1 - easeOut);
+                }
+            } else {
+                // Boy rockets to +∞ (flies off the upper-right / top edge of the screen!)
+                const accel = Math.pow(t, 1.75);
+                if (currentScenarioIdx === 2) {
+                    // x stays near center (up to 635) while f(x) shoots upward and diagonally off the top/right screen edge!
+                    const easeX = 1 - Math.pow(1 - t, 1.5);
+                    boyX = 170 + easeX * 480 + accel * 420;
+                    boyY = 195 - accel * 340; // flies from 195 up to -145 (completely off top edge!)
+                    boyTilt = -12 - accel * 32;
+                } else {
+                    // Scenario 4: Both x and f(x) accelerate off the right & upper-right edge!
+                    boyX = 170 + accel * 1420;
+                    boyY = 190 - accel * 290; // flies up to -100 & right to 1590 (completely off screen!)
+                    boyTilt = -10 - accel * 25;
+                }
+            }
+
+            // Apply transforms to Girl & Boy
+            const girlEl = document.getElementById('girl-character');
+            const boyEl = document.getElementById('boy-character');
+            const boyTiltEl = document.getElementById('boy-tilt-group');
+
+            girlEl.setAttribute('transform', `translate(${girlX.toFixed(1)}, ${girlY.toFixed(1)})`);
+            boyEl.setAttribute('transform', `translate(${boyX.toFixed(1)}, ${boyY.toFixed(1)})`);
+            boyTiltEl.setAttribute('transform', `rotate(${boyTilt.toFixed(1)})`);
+
+            // Update live text bubbles on characters
+            document.getElementById('girl-live-val').textContent = `x = ${x >= 100 ? x.toFixed(1) : x.toFixed(2)}`;
+            document.getElementById('boy-live-val').textContent = `f(x) = ${fx >= 100 ? fx.toFixed(1) : fx.toFixed(2)}`;
+
+            // Speed up wind lines when heading to infinity
+            setWindSpeed('girl-wind-', !sc.girlFinite && t > 0.45);
+            setWindSpeed('boy-wind-', !sc.boyFinite && t > 0.45);
+
+            // Show Edge Exit Banners when characters cross outside the visible screen (X > 1350 or Y < -40)
+            const exitBannerGirl = document.getElementById('exit-banner-girl');
+            const exitBannerBoy = document.getElementById('exit-banner-boy');
+
+            if (!sc.girlFinite && girlX > 1320) {
+                exitBannerGirl.classList.remove('hidden');
+            } else {
+                exitBannerGirl.classList.add('hidden');
+            }
+
+            if (!sc.boyFinite && (boyX > 1320 || boyY < -20)) {
+                exitBannerBoy.classList.remove('hidden');
+            } else {
+                exitBannerBoy.classList.add('hidden');
+            }
+
+            // Update Synchronization Tether between Girl & Boy (fade out smoothly when one exits screen)
+            const tether = document.getElementById('sync-tether');
+            const syncBadge = document.getElementById('sync-badge');
+            const isOffScreen = girlX > 1380 || boyX > 1380 || boyY < -50;
+            const tetherOpacity = isOffScreen ? 0 : 0.65;
+
+            tether.setAttribute('opacity', tetherOpacity);
+            syncBadge.setAttribute('opacity', tetherOpacity);
+
+            if (!isOffScreen) {
+                tether.setAttribute('x1', girlX.toFixed(1));
+                tether.setAttribute('y1', (girlY - 25).toFixed(1));
+                tether.setAttribute('x2', boyX.toFixed(1));
+                tether.setAttribute('y2', (boyY + 25).toFixed(1));
+
+                const midX = (girlX + boyX) / 2;
+                const midY = (girlY + boyY) / 2;
+                syncBadge.setAttribute('transform', `translate(${midX.toFixed(1)}, ${midY.toFixed(1)})`);
+            }
+        }
+
+        function setWindSpeed(prefix, isFast) {
+            for (let i = 1; i <= 3; i++) {
+                const el = document.getElementById(prefix + i);
+                if (el) {
+                    el.setAttribute('class', isFast ? 'wind-line-fast' : 'wind-line');
+                }
+            }
+        }
+
+        window.onload = function () {
+            selectScenario(0);
+        };
+    </script>
+</body>
+</html>
